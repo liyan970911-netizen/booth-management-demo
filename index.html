@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>汽车门店展位管理平台 - HiUI Demo</title>
+<style>
+:root {
+  --brand: #3370ff;
+  --brand-hover: #5790ff;
+  --brand-active: #2860e1;
+  --brand-light: #e8f0ff;
+  --text-500: #1f2733;
+  --text-400: #5f6b7a;
+  --text-300: #929aa5;
+  --border: #ebedf0;
+  --border-strong: #d9dde4;
+  --bg-page: #f5f7fa;
+  --bg-card: #ffffff;
+  --green: #2ea44f;
+  --green-light: #e8f8f0;
+  --orange: #ff8800;
+  --orange-light: #fff3e6;
+  --red: #ff4d4f;
+  --red-light: #ffecec;
+  --radius: 6px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  font-size: 14px; color: var(--text-500);
+  background: #eef1f8; min-width: 1200px;
+}
+.topbar {
+  height: 56px; background: #1f2733; color: #fff; display: flex; align-items: center;
+  padding: 0 24px; gap: 16px;
+}
+.topbar .logo { font-size: 16px; font-weight: 600; letter-spacing: .5px; }
+.topbar .divider { width: 1px; height: 20px; background: rgba(255,255,255,.25); }
+.topbar .sub { font-size: 13px; color: rgba(255,255,255,.75); }
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex: none;
+}
+.avatar.sm { width: 24px; height: 24px; font-size: 12px; }
+.user-menu { margin-left: auto; position: relative; }
+.user { cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(255,255,255,.75); }
+.user-dropdown {
+  display: none; position: absolute; top: 44px; right: 0; width: 280px;
+  background: #fff; border-radius: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.18);
+  padding: 8px 0; z-index: 300;
+}
+.user-dropdown.show { display: block; }
+.ud-title { font-size: 12px; color: var(--text-300); padding: 6px 16px 8px; }
+.ud-item { display: flex; align-items: center; gap: 10px; padding: 9px 16px; cursor: pointer; }
+.ud-item:hover { background: var(--brand-light); }
+.ud-name { font-size: 13px; color: var(--text-500); }
+.ud-sub { font-size: 12px; color: var(--text-300); margin-top: 1px; }
+.ud-check { margin-left: auto; color: var(--brand); font-size: 13px; visibility: hidden; }
+.ud-item.active .ud-check { visibility: visible; }
+.ud-item.active .ud-name { color: var(--brand); font-weight: 500; }
+.pagehead {
+  background: var(--bg-card); padding: 18px 24px;
+  box-shadow: 0 1px 6px rgba(31,39,51,.05);
+  display: flex; align-items: center; gap: 12px;
+  border-bottom: 1px solid #edf0f5;
+}
+.pagehead .title { font-size: 17px; font-weight: 650; letter-spacing: .2px; }
+.pagehead .crumb { font-size: 13px; color: var(--text-300); }
+.page { padding: 16px 24px 40px; }
+.card {
+  background: var(--bg-card); border-radius: 8px; border: 1px solid #edf0f5;
+  box-shadow: 0 2px 10px rgba(31,39,51,.05);
+  padding: 22px; margin-bottom: 16px; transition: box-shadow .2s;
+}
+.card:hover { box-shadow: 0 5px 18px rgba(31,39,51,.08); }
+.card-title {
+  font-size: 15px; font-weight: 600; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title::before { content: ""; width: 3px; height: 14px; background: var(--brand); border-radius: 2px; }
+.filter { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-end; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 13px; color: var(--text-400); }
+.field label.req::before { content: "* "; color: var(--red); }
+.field label.no-req::before { content: none; }
+select, input[type="text"], textarea {
+  height: 32px; border: 1px solid var(--border-strong); border-radius: 4px; padding: 0 10px;
+  font-size: 13px; color: var(--text-500); background: #fff; outline: none; font-family: inherit;
+}
+textarea { height: auto; padding: 8px 10px; resize: vertical; line-height: 1.6; }
+select { min-width: 160px; cursor: pointer; }
+input[type="text"] { width: 200px; }
+select:focus, input:focus, textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-light); }
+input[readonly] {
+  border: none; background: transparent; padding: 0; cursor: default;
+  color: var(--text-500); height: 32px; line-height: 32px; box-shadow: none;
+}
+input[readonly]:focus { border: none; box-shadow: none; }
+.btn {
+  height: 32px; padding: 0 16px; border-radius: 6px; font-size: 13px; cursor: pointer;
+  border: 1px solid var(--border-strong); background: #fff; color: var(--text-500);
+  display: inline-flex; align-items: center; gap: 6px; transition: all .18s;
+}
+.btn:hover { border-color: var(--brand); color: var(--brand); box-shadow: 0 2px 8px rgba(35,127,250,.15); }
+.btn-primary {
+  background: var(--brand); border-color: var(--brand); color: #fff;
+  box-shadow: 0 2px 8px rgba(35,127,250,.3);
+}
+.btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); color: #fff; }
+.btn-primary:active { background: var(--brand-active); }
+.btn-link {
+  border: none; background: none; color: var(--brand); padding: 0 6px; height: auto;
+  cursor: pointer; font-size: 13px;
+}
+.btn-link:hover { color: var(--brand-hover); text-decoration: underline; }
+.btn-link.warn { color: var(--orange); }
+.btn-link[disabled] { color: var(--text-300); text-decoration: none; cursor: not-allowed; opacity: .6; }
+.alert {
+  display: flex; align-items: center; gap: 10px; padding: 11px 18px; border-radius: 8px;
+  font-size: 13px; margin-bottom: 16px;
+}
+.alert-warning {
+  background: linear-gradient(90deg, #fff7ec, #ffefdc); color: #b35e00;
+  border: 1px solid #ffe0b3;
+}
+.alert-info {
+  background: linear-gradient(90deg, #eaf3ff, #f0f7ff); color: #1a5dbf;
+  border: 1px solid #c4ddff;
+}
+.alert .icon { width: 16px; height: 16px; flex: none; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th {
+  background: #f5f6f7; color: #646a73; font-weight: 500; text-align: left;
+  padding: 12px 14px; border-bottom: 1px solid var(--border); white-space: nowrap;
+  font-size: 12.5px; letter-spacing: .3px;
+}
+tbody td { padding: 13px 14px; border-bottom: 1px solid var(--border); color: var(--text-500); }
+tbody tr:hover td { background: #f4f8ff; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+th.num { text-align: right; }
+.th-tip { position: relative; display: inline-flex; margin-left: 4px; cursor: help; vertical-align: -2px; color: var(--text-300); }
+.th-tip:hover { color: var(--brand); }
+.th-tip::after {
+  content: attr(data-tip);
+  position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+  background: #1f2733; color: #fff; font-size: 12px; font-weight: 400; letter-spacing: 0;
+  padding: 8px 12px; border-radius: 6px; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 60;
+  box-shadow: 0 4px 14px rgba(0,0,0,.25);
+}
+.th-tip:hover::after { opacity: 1; }
+.tag {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; gap: 5px;
+  white-space: nowrap; line-height: 1.7;
+}
+.tag::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex: none; }
+.tag-blue { background: var(--brand-light); color: var(--brand); }
+.tag-green { background: var(--green-light); color: var(--green); }
+.tag-orange { background: var(--orange-light); color: var(--orange); }
+.tag-red { background: var(--red-light); color: var(--red); }
+.tag-gray { background: #f2f4f7; color: var(--text-300); }
+.stats { display: flex; gap: 16px; margin-bottom: 16px; }
+.stat {
+  flex: 1; background: var(--bg-card); border-radius: 8px; border: 1px solid #edf0f5;
+  box-shadow: 0 2px 10px rgba(31,39,51,.05);
+  padding: 20px 22px; transition: transform .2s, box-shadow .2s;
+}
+.stat:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(31,39,51,.09); }
+.stat .label {
+  font-size: 13px; color: var(--text-400); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 7px;
+}
+.stat .label::before {
+  content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--brand); opacity: .55;
+}
+.stat .value {
+  font-size: 30px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.5px;
+}
+.stat .value small { font-size: 13px; font-weight: 400; color: var(--text-300); margin-left: 4px; }
+.stat .delta { font-size: 12px; color: var(--text-300); margin-top: 6px; }
+.stat.brand .value { color: var(--brand); }
+.pagination {
+  display: flex; justify-content: flex-end; align-items: center; gap: 8px;
+  margin-top: 16px; font-size: 13px; color: var(--text-400);
+}
+.page-btn {
+  min-width: 28px; height: 28px; border: 1px solid var(--border-strong); border-radius: 6px;
+  background: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  transition: all .15s; font-size: 13px;
+}
+.page-btn:hover:not(:disabled):not(.cur) { border-color: var(--brand); color: var(--brand); }
+.page-btn.cur {
+  background: var(--brand); border-color: var(--brand); color: #fff;
+  box-shadow: 0 2px 6px rgba(35,127,250,.3);
+}
+.page-btn:disabled { opacity: .45; cursor: not-allowed; }
+.change-list { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.change-row {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px; font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+.change-row:last-child { border-bottom: none; }
+.change-row .cf { width: 170px; color: var(--text-400); }
+.change-row .cv-old { color: var(--text-300); text-decoration: line-through; }
+.change-row .cv-arrow { color: var(--text-300); }
+.change-row .cv-new { color: var(--green); font-weight: 600; }
+.change-row.same .cv-old { color: var(--text-300); text-decoration: none; }
+.change-row.same .cv-new { color: var(--text-300); font-weight: 400; }
+/* 审批单据 */
+.doc-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 8px; }
+.doc-id { font-size: 12px; color: var(--text-300); display: flex; align-items: center; gap: 6px; }
+.doc-id .copy { cursor: pointer; }
+.doc-id .copy:hover { color: var(--brand); }
+.doc-title { font-size: 19px; font-weight: 650; margin: 8px 0 12px; }
+.doc-applicant { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-400); }
+.sec-bar {
+  display: flex; align-items: center; gap: 12px;
+  background: transparent; padding: 4px 2px 0; margin: 26px 0 12px;
+}
+.sec-bar .sb-title { font-size: 15px; font-weight: 700; color: #1f2329; }
+.sec-bar .sb-tip { font-size: 12px; color: var(--brand); }
+.flow-h { display: flex; align-items: flex-start; padding: 16px 8px 4px; }
+.flow-node { flex: 1; text-align: center; position: relative; }
+.flow-node::before {
+  content: ""; position: absolute; top: 5px; left: -50%; width: 100%; height: 2px; background: #d3deee;
+}
+.flow-node:first-child::before { display: none; }
+.flow-node.done::before, .flow-node.cur::before { background: var(--brand); }
+.flow-node .fn-dot {
+  width: 11px; height: 11px; border-radius: 50%; background: var(--brand);
+  margin: 0 auto 14px; position: relative; z-index: 1;
+}
+.flow-node.future .fn-dot { background: #b7c7e0; }
+.flow-node.cur .fn-dot {
+  background: #fff; border: 3px solid var(--brand); box-shadow: 0 0 0 4px var(--brand-light);
+}
+.fn-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px 8px; background: #fff; margin: 0 6px; }
+.flow-node.cur .fn-card { border-color: var(--brand); box-shadow: 0 2px 10px rgba(35,127,250,.16); }
+.fn-name { font-size: 13px; font-weight: 600; }
+.fn-who {
+  font-size: 12px; color: var(--text-400); margin-top: 6px;
+  display: flex; align-items: center; gap: 6px; justify-content: center;
+}
+.ops-table .op { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.ops-table .op::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.ops-table .op-green { color: var(--green); }
+.ops-table .op-blue { color: var(--brand); }
+.ops-table .op-red { color: var(--red); }
+.desc { display: grid; grid-template-columns: 130px 1fr 130px 1fr; row-gap: 12px; font-size: 13px; }
+.desc .k { color: var(--text-400); }
+.desc .v { color: var(--text-500); }
+.mask {
+  display: none; position: fixed; inset: 0; background: rgba(31,39,51,.45); z-index: 100;
+  align-items: flex-start; justify-content: center; padding: 72px 0;
+}
+.mask.show { display: flex; }
+.modal {
+  width: 720px; background: #fff; border-radius: 8px; box-shadow: 0 8px 32px rgba(0,0,0,.18);
+  max-height: 80vh; display: flex; flex-direction: column;
+}
+.modal-hd {
+  padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center;
+}
+.modal-hd .title { font-size: 15px; font-weight: 600; }
+.modal-hd .close {
+  margin-left: auto; cursor: pointer; color: var(--text-300); font-size: 18px; line-height: 1;
+}
+.modal-hd .close:hover { color: var(--red); }
+.modal-bd { padding: 20px 24px; overflow: auto; }
+.modal-ft {
+  padding: 14px 24px; border-top: 1px solid var(--border);
+  display: flex; justify-content: flex-end; gap: 12px;
+}
+.file-item {
+  display: flex; align-items: center; gap: 10px;
+  border: 1px solid var(--border); border-radius: 6px; padding: 9px 12px; background: #fafbfc;
+}
+.file-item.readonly-file { border: none; background: transparent; padding: 0; }
+.fi-icon {
+  width: 32px; height: 32px; border-radius: 6px; background: var(--brand-light);
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+}
+.file-item.readonly-file .fi-icon { display: none; }
+.fi-info { flex: 1; min-width: 0; }
+.fi-name {
+  font-size: 13px; color: var(--brand); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  cursor: pointer;
+}
+.fi-name:hover { text-decoration: underline; }
+.fi-meta { font-size: 12px; color: var(--text-300); margin-top: 1px; }
+.fi-del {
+  flex: none; width: 22px; height: 22px; border: none; background: none; cursor: pointer;
+  color: var(--text-300); border-radius: 4px; display: inline-flex; align-items: center;
+  justify-content: center; font-size: 15px; line-height: 1;
+}
+.fi-del:hover { color: var(--red); background: var(--red-light); }
+.file-item.readonly-file .fi-del { display: none; }
+.btn-upload {
+  border: 1px dashed var(--brand); color: var(--brand); background: #fbfdff; margin-top: 10px;
+}
+.btn-upload:hover { background: var(--brand-light); box-shadow: none; }
+.drawing {
+  border: 1px solid var(--border); border-radius: 4px; background:
+  repeating-linear-gradient(45deg, #fafbfc, #fafbfc 12px, #f2f4f7 12px, #f2f4f7 24px);
+  height: 220px; display: flex; align-items: center; justify-content: center; flex-direction: column;
+  color: var(--text-300); gap: 8px;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.hint { font-size: 12px; color: var(--text-300); margin-top: 6px; line-height: 1.6; }
+.form-row { display: flex; gap: 24px; margin-bottom: 16px; }
+.form-row .field { flex: 1; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.toolbar .left { display: flex; gap: 12px; align-items: center; }
+.sub-title { font-size: 13px; font-weight: 600; color: var(--text-400); margin: 4px 0 10px; }
+.toast {
+  position: fixed; top: 72px; left: 50%; transform: translateX(-50%) translateY(-12px);
+  background: var(--green-light); color: var(--green); border: 1px solid #b6ebcf;
+  padding: 9px 18px; border-radius: 4px; font-size: 13px; z-index: 200;
+  opacity: 0; pointer-events: none; transition: all .25s; max-width: 640px;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.err { background: var(--red-light); color: var(--red); border-color: #ffc4c4; }
+/* 多选下拉 */
+.ms { position: relative; }
+.ms-btn {
+  height: 32px; min-width: 160px; border: 1px solid var(--border-strong); border-radius: 4px;
+  padding: 0 10px; font-size: 13px; color: var(--text-500); background: #fff;
+  display: inline-flex; align-items: center; cursor: pointer; user-select: none;
+}
+.ms-btn::after {
+  content: ""; width: 7px; height: 7px; border-right: 1.4px solid var(--text-300);
+  border-bottom: 1.4px solid var(--text-300); transform: rotate(45deg); margin-left: auto;
+}
+.ms-menu {
+  display: none; position: absolute; top: 36px; left: 0; min-width: 100%;
+  background: #fff; border: 1px solid var(--border); border-radius: 6px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.12); padding: 6px 0; z-index: 90; max-height: 260px; overflow: auto;
+}
+.ms-menu.show { display: block; }
+.ms-menu label {
+  display: flex; align-items: center; gap: 8px; padding: 7px 14px; font-size: 13px;
+  color: var(--text-500); cursor: pointer; white-space: nowrap;
+}
+.ms-menu label:hover { background: var(--brand-light); }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">网发渠道管理平台</div>
+  <div class="divider"></div>
+  <div class="sub">汽车门店展位管理平台</div>
+  <div class="user-menu">
+    <div class="user" id="user-label" onclick="toggleUserMenu(event)">
+      <span class="avatar" id="user-avatar">李</span>
+      <span id="user-name">李艳（汽车网发）</span>
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.4"><path d="M2 3.5L5 6.5L8 3.5"/></svg>
+    </div>
+    <div class="user-dropdown" id="user-dropdown">
+      <div class="ud-title">切换登录身份（天工角色）</div>
+      <div class="ud-item active" id="ud-hq" onclick="setRole('hq')">
+        <span class="avatar sm">李</span>
+        <div><div class="ud-name">李艳（汽车网发）</div><div class="ud-sub">liyan66 · 全部门店 · 编辑/日志</div></div>
+        <span class="ud-check">✓</span>
+      </div>
+      <div class="ud-item" id="ud-branch" onclick="setRole('branch')">
+        <span class="avatar sm">李</span>
+        <div><div class="ud-name">李艳（北京分公司）</div><div class="ud-sub">liyan66 · 本分公司门店 · 申请调整</div></div>
+        <span class="ud-check">✓</span>
+      </div>
+      <div class="ud-item" id="ud-designer" onclick="setRole('designer')">
+        <span class="avatar sm">张</span>
+        <div><div class="ud-name">张工（项目设计师）</div><div class="ud-sub">zhanggong2 · 全部门店 · 仅项目全套图纸</div></div>
+        <span class="ud-check">✓</span>
+      </div>
+      <div class="ud-item" id="ud-approver" onclick="setRole('approver')">
+        <span class="avatar sm">赵</span>
+        <div><div class="ud-name">赵副总（车副总 · 初审节点）</div><div class="ud-sub">zhaofu · 小米审批</div></div>
+        <span class="ud-check">✓</span>
+      </div>
+      <div class="ud-item" id="ud-design" onclick="setRole('design')">
+        <span class="avatar sm">张</span>
+        <div><div class="ud-name">张工（项目设计师 · 设计出图节点）</div><div class="ud-sub">zhanggong2 · 小米审批</div></div>
+        <span class="ud-check">✓</span>
+      </div>
+      <div class="ud-item" id="ud-final" onclick="setRole('final')">
+        <span class="avatar sm">周</span>
+        <div><div class="ud-name">周渠道（网发渠道发展 · 终审节点）</div><div class="ud-sub">zhouqudao · 小米审批</div></div>
+        <span class="ud-check">✓</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="pagehead">
+  <div class="title" id="page-title">展位管理</div>
+  <div class="crumb" id="page-crumb">数字门店 · 展位数据 · 图纸 · 调整申请</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="page">
+
+  <!-- ===== 展位管理（数字门店） ===== -->
+  <div id="view-booth">
+    <!-- 筛选区 -->
+    <div class="card">
+      <div class="filter">
+        <div class="field">
+          <label>门店名称/门店代码</label>
+          <input type="text" id="f-keyword" placeholder="门店名称模糊 / 代码精确搜索" onkeydown="if(event.key==='Enter')applyFilter()">
+        </div>
+        <div class="field">
+          <label>分公司</label>
+          <div class="ms" id="f-company">
+            <div class="ms-btn" onclick="toggleMs(event,this)">全部</div>
+            <div class="ms-menu"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>门店类型</label>
+          <div class="ms" id="f-type">
+            <div class="ms-btn" onclick="toggleMs(event,this)">全部</div>
+            <div class="ms-menu"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>门店状态</label>
+          <div class="ms" id="f-status">
+            <div class="ms-btn" onclick="toggleMs(event,this)">全部</div>
+            <div class="ms-menu"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>上传进度</label>
+          <div class="ms" id="f-progress">
+            <div class="ms-btn" onclick="toggleMs(event,this)">全部</div>
+            <div class="ms-menu"></div>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="applyFilter()">查 询</button>
+        <button class="btn" onclick="resetFilter()">重 置</button>
+      </div>
+    </div>
+
+    <!-- 展位概览 -->
+    <div class="stats">
+      <div class="stat brand">
+        <div class="label">总展位数</div>
+        <div class="value"><span id="s-total">0</span><small>个</small></div>
+        <div class="delta" id="s-scope">基于所选门店范围（0 家）</div>
+      </div>
+      <div class="stat">
+        <div class="label">小米展位数</div>
+        <div class="value"><span id="s-mi">0</span><small>个</small></div>
+        <div class="delta" id="s-mi-pct">占总展位数比例 0.00%</div>
+      </div>
+      <div class="stat">
+        <div class="label">澎程展位数</div>
+        <div class="value"><span id="s-peng">0</span><small>个</small></div>
+        <div class="delta" id="s-peng-pct">占总展位数比例 0.00%</div>
+      </div>
+      <div class="stat">
+        <div class="label">展位图纸覆盖率</div>
+        <div class="value"><span id="s-cover">0.00</span><small>%</small></div>
+        <div class="delta" id="s-missing">0 家缺失</div>
+      </div>
+    </div>
+
+    <!-- 未上传提醒条 -->
+    <div class="alert alert-warning" id="missing-alert">
+      <svg class="icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#ff8800" stroke-width="1.5"/><path d="M8 4.5v4.2M8 11.2v.3" stroke="#ff8800" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span id="missing-text">0 家门店展位信息未上传，请尽快补齐（飞书已提醒指定人，将持续提醒至补齐）</span>
+      <button class="btn-link warn" style="margin-left:auto;" onclick="filterMissing()">查看清单</button>
+    </div>
+
+    <!-- 门店列表 -->
+    <div class="card">
+      <div class="toolbar">
+        <div class="left">
+          <div class="card-title" style="margin:0;">门店列表</div>
+          <span class="tag tag-gray" id="list-count">共 0 家</span>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>门店代码</th>
+            <th>门店名称</th>
+            <th>分公司</th>
+            <th>门店类型</th>
+            <th>门店状态</th>
+            <th class="num">展厅面积(㎡)</th>
+            <th class="num">总展位数</th>
+            <th class="num">小米</th>
+            <th class="num">澎程</th>
+            <th>上传进度<span class="th-tip" data-tip="上传进度只记录【展位图纸】进度，不包含【项目全套图纸】进度"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.5"/><path d="M6.4 6.2a1.6 1.6 0 113.1.7c-.5.7-1.5.8-1.5 1.9M8 11.6v.2" stroke-linecap="round"/></svg></span></th>
+            <th>展位图纸</th>
+            <th>项目全套图纸</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+
+  <!-- ===== 小米审批 · 初审节点 ===== -->
+  <div id="view-review" style="display:none;">
+    <div class="card">
+      <div class="doc-head">
+        <div style="flex:1;">
+          <div class="doc-id">审批单号: <span id="review-id">SP-20261216-0001</span> <span class="copy" title="复制" onclick="toast('审批单号已复制')">⧉</span></div>
+          <div class="doc-title" id="review-title">CB15023小米汽车北京顺义交付中心-展位变更审批</div>
+        </div>
+        <div id="review-actions" style="display:flex;gap:12px;align-items:center;">
+          <span class="tag tag-orange" id="review-status">待审批</span>
+          <button class="btn" onclick="reviewAction(false)">驳 回</button>
+          <button class="btn btn-primary" onclick="reviewAction(true)">同 意</button>
+        </div>
+      </div>
+
+      <div class="sec-bar"><div class="sb-title">审批详情</div></div>
+      <div class="desc" style="margin-bottom:14px;" id="review-desc"></div>
+      <div class="field" style="margin-bottom:18px;">
+        <label>申请理由</label>
+        <div style="border:1px solid var(--border);border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.7;background:#fafbfc;" id="review-reason"></div>
+      </div>
+      <div class="sub-title">字段变更（全部 4 个字段逐行展示）</div>
+      <div class="change-list" id="review-changes" style="margin-bottom:18px;"></div>
+      <div class="sub-title">图纸对比（点击可放大预览和下载）</div>
+      <div class="grid-2">
+        <div>
+          <div class="hint" style="margin:0 0 6px;">原展位图纸</div>
+          <div class="drawing" style="height:180px;font-size:12px;cursor:pointer;" onclick="openPreview('CB15023-展位图-终版.pdf','展位图纸预览')">CB15023-展位图-终版.pdf</div>
+        </div>
+        <div>
+          <div class="hint" style="margin:0 0 6px;">拟修改方案图纸</div>
+          <div class="drawing" style="height:180px;font-size:12px;cursor:pointer;" onclick="openPreview('CB15023-拟改方案图.jpg','拟修改方案图纸预览')">CB15023-拟改方案图.jpg</div>
+        </div>
+      </div>
+
+      <div class="sec-bar"><div class="sb-title">流程进度</div><div class="sb-tip">审批单如有疑问，请联系流程管理员协助处理</div></div>
+      <div class="flow-h" id="review-flow"></div>
+
+      <div class="sec-bar"><div class="sb-title">操作记录</div></div>
+      <table class="ops-table">
+        <thead>
+          <tr><th>序号</th><th>操作人</th><th>节点名称</th><th>审批方式</th><th>操作时间</th><th>操作</th><th>审批意见</th></tr>
+        </thead>
+        <tbody id="review-ops"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== 小米审批 · 设计出图节点 ===== -->
+  <div id="view-design" style="display:none;">
+    <div class="card">
+      <div class="doc-head">
+        <div style="flex:1;">
+          <div class="doc-id">审批单号: <span id="design-id">SP-20261216-0001</span> <span class="copy" title="复制" onclick="toast('审批单号已复制')">⧉</span></div>
+          <div class="doc-title" id="design-title">CB15023小米汽车北京顺义交付中心-展位变更审批</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;">
+          <span class="tag tag-blue">设计出图</span>
+          <button class="btn" onclick="designAction(false)">驳 回</button>
+          <button class="btn btn-primary" onclick="designAction(true)">同 意</button>
+        </div>
+      </div>
+
+      <div class="sec-bar"><div class="sb-title">审批详情</div></div>
+      <div class="desc" style="margin-bottom:14px;" id="design-desc"></div>
+      <div class="field" style="margin-bottom:18px;">
+        <label>申请理由</label>
+        <div style="border:1px solid var(--border);border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.7;background:#fafbfc;" id="design-reason"></div>
+      </div>
+      <div class="sub-title">申请字段变更（供出图参考）</div>
+      <div class="change-list" id="design-changes" style="margin-bottom:18px;"></div>
+      <div class="sub-title">图纸参考（点击可放大预览和下载）</div>
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div>
+          <div class="hint" style="margin:0 0 6px;">原展位图纸</div>
+          <div class="drawing" style="height:150px;font-size:12px;cursor:pointer;" onclick="openPreview('CB15023-展位图-终版.pdf','展位图纸预览')">CB15023-展位图-终版.pdf</div>
+        </div>
+        <div>
+          <div class="hint" style="margin:0 0 6px;">拟修改方案图纸（申请人上传）</div>
+          <div class="drawing" style="height:150px;font-size:12px;cursor:pointer;" onclick="openPreview('CB15023-拟改方案图.jpg','拟修改方案图纸预览')">CB15023-拟改方案图.jpg</div>
+        </div>
+      </div>
+      <div class="sub-title">出图填写（审批同意则必填 · 字段可不变更，展位图纸终版必须上传）</div>
+      <div class="form-row">
+        <div class="field">
+          <label class="req">展厅面积（设计使用面积）</label>
+          <input type="text" id="d-area" style="width:100%;">
+        </div>
+        <div class="field">
+          <label class="req">总展位数</label>
+          <input type="text" id="d-total" style="width:100%;">
+        </div>
+        <div class="field">
+          <label class="req">小米展位数</label>
+          <input type="text" id="d-mi" style="width:100%;">
+        </div>
+        <div class="field">
+          <label class="req">澎程展位数</label>
+          <input type="text" id="d-peng" style="width:100%;">
+        </div>
+      </div>
+      <div class="field">
+        <label class="req">展位图纸终版（PDF / JPEG / PNG，单个文件最大 50M）</label>
+        <div class="file-item" id="d-file" style="display:none;">
+          <span class="fi-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#237ffa" stroke-width="1.5"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg></span>
+          <div class="fi-info"><div class="fi-name" onclick="openPreview('CB15023-展位图-终版图.pdf','展位图纸终版预览')">CB15023-展位图-终版图.pdf</div></div>
+          <button type="button" class="fi-del" title="删除文件" onclick="removeFile('final')">✕</button>
+        </div>
+        <button type="button" class="btn btn-upload" id="d-upload" onclick="fakeUploadFinal()">＋ 上传展位图纸终版</button>
+        <div class="hint">驳回时审批意见必填，出图填写部分可不填</div>
+      </div>
+
+      <div class="sec-bar"><div class="sb-title">流程进度</div><div class="sb-tip">审批单如有疑问，请联系流程管理员协助处理</div></div>
+      <div class="flow-h" id="design-flow"></div>
+
+      <div class="sec-bar"><div class="sb-title">操作记录</div></div>
+      <table class="ops-table">
+        <thead>
+          <tr><th>序号</th><th>操作人</th><th>节点名称</th><th>审批方式</th><th>操作时间</th><th>操作</th><th>审批意见</th></tr>
+        </thead>
+        <tbody id="design-ops"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== 小米审批 · 终审节点 ===== -->
+  <div id="view-final" style="display:none;">
+    <div class="card">
+      <div class="doc-head">
+        <div style="flex:1;">
+          <div class="doc-id">审批单号: <span id="final-id">SP-20261216-0001</span> <span class="copy" title="复制" onclick="toast('审批单号已复制')">⧉</span></div>
+          <div class="doc-title" id="final-title">CB15023小米汽车北京顺义交付中心-展位变更审批</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;">
+          <span class="tag tag-orange">待终审</span>
+          <button class="btn" onclick="finalAction(false)">驳 回</button>
+          <button class="btn btn-primary" onclick="finalAction(true)">同 意</button>
+        </div>
+      </div>
+
+      <div class="sec-bar"><div class="sb-title">审批详情</div></div>
+      <div class="sub-title">一、申请信息（申请人填写）</div>
+      <div class="desc" style="margin-bottom:14px;" id="final-desc"></div>
+      <div class="field" style="margin-bottom:14px;">
+        <label>申请理由</label>
+        <div style="border:1px solid var(--border);border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.7;background:#fafbfc;" id="final-reason"></div>
+      </div>
+      <div class="change-list" id="final-changes" style="margin-bottom:22px;"></div>
+
+      <div class="sub-title">二、设计出图信息（设计填写）</div>
+      <div class="change-list" id="final-design-values" style="margin-bottom:14px;"></div>
+      <div class="sub-title">图纸对比（三列，点击可放大预览和下载）</div>
+      <div class="grid-3">
+        <div>
+          <div class="hint" style="margin:0 0 6px;">原展位图纸</div>
+          <div class="drawing" style="height:170px;font-size:12px;cursor:pointer;" onclick="openPreview('CB15023-展位图-终版.pdf','展位图纸预览')">CB15023-展位图-终版.pdf</div>
+        </div>
+        <div>
+          <div class="hint" style="margin:0 0 6px;">拟修改方案图纸（申请人上传）</div>
+          <div class="drawing" style="height:170px;font-size:12px;cursor:pointer;" onclick="openPreview('CB15023-拟改方案图.jpg','拟修改方案图纸预览')">CB15023-拟改方案图.jpg</div>
+        </div>
+        <div>
+          <div class="hint" style="margin:0 0 6px;">展位图纸终版（设计上传）</div>
+          <div class="drawing" style="height:170px;font-size:12px;cursor:pointer;" onclick="openPreview('CB15023-展位图-终版图.pdf','展位图纸终版预览')">CB15023-展位图-终版图.pdf</div>
+        </div>
+      </div>
+      <div class="hint" style="margin-top:14px;">同意后：设计填写的展厅面积、总展位数、小米展位数、澎程展位数、展位图纸终版 更新到数字门店系统</div>
+
+      <div class="sec-bar"><div class="sb-title">流程进度</div><div class="sb-tip">审批单如有疑问，请联系流程管理员协助处理</div></div>
+      <div class="flow-h" id="final-flow"></div>
+
+      <div class="sec-bar"><div class="sb-title">操作记录</div></div>
+      <table class="ops-table">
+        <thead>
+          <tr><th>序号</th><th>操作人</th><th>节点名称</th><th>审批方式</th><th>操作时间</th><th>操作</th><th>审批意见</th></tr>
+        </thead>
+        <tbody id="final-ops"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<!-- ============ Modal: 编辑展位信息 / 编辑项目全套图纸 ============ -->
+<div class="mask" id="modal-edit">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="title" id="edit-title">编辑展位信息</div>
+      <div class="close" onclick="closeModal('modal-edit')">✕</div>
+    </div>
+    <div class="modal-bd">
+      <div class="form-row">
+        <div class="field">
+          <label class="req" id="lb-area">展厅面积（设计使用面积）</label>
+          <input type="text" id="e-area" style="width:100%;">
+        </div>
+        <div class="field">
+          <label class="req" id="lb-total">总展位数</label>
+          <input type="text" id="e-total" style="width:100%;">
+        </div>
+        <div class="field">
+          <label class="req" id="lb-mi">小米展位数</label>
+          <input type="text" id="e-mi" style="width:100%;">
+        </div>
+        <div class="field">
+          <label class="req" id="lb-peng">澎程展位数</label>
+          <input type="text" id="e-peng" style="width:100%;">
+        </div>
+      </div>
+      <div class="hint" style="margin:-8px 0 18px;" id="edit-check-hint">校验：总展位数 ≥ 小米展位数 + 澎程展位数；展位数变更时必须同步上传新图纸</div>
+
+      <div class="field" style="margin-bottom:16px;">
+        <label class="req" id="lb-booth">展位图纸（PDF / JPEG / PNG，单个文件最大 50M）</label>
+        <div class="file-item" id="e-file-row">
+          <span class="fi-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#237ffa" stroke-width="1.5"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg></span>
+          <div class="fi-info"><div class="fi-name" id="e-file-name" onclick="openPreview(this.textContent,'展位图纸预览')">-</div></div>
+          <button type="button" class="fi-del" id="e-file-del" title="删除文件" onclick="removeFile('booth')">✕</button>
+        </div>
+        <button type="button" class="btn btn-upload" id="e-booth-upload" onclick="fakeUploadBooth()">＋ 上传文件</button>
+      </div>
+
+      <div class="field">
+        <label id="lb-full">项目全套图纸（PDF 及源文件）</label>
+        <div class="file-item" id="e-full-file">
+          <span class="fi-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#237ffa" stroke-width="1.5"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg></span>
+          <div class="fi-info"><div class="fi-name" id="e-full-name" onclick="openPreview(this.textContent,'项目全套图纸预览')">项目全套图纸（含交付区/服务区/外场）</div></div>
+          <button type="button" class="fi-del" id="e-full-del" style="display:none;" title="删除文件" onclick="removeFile('full')">✕</button>
+        </div>
+        <button type="button" class="btn btn-upload" id="e-full-upload" style="display:none;" onclick="fakeUploadFull()">＋ 上传项目全套图纸</button>
+        <div class="hint" id="e-full-hint">汽车网发角色：项目全套图纸只读展示，由项目设计师维护</div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" onclick="closeModal('modal-edit')">取 消</button>
+      <button class="btn btn-primary" onclick="saveEdit()">保 存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal: 操作日志 ============ -->
+<div class="mask" id="modal-log">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="title" id="log-title">操作日志</div>
+      <div class="close" onclick="closeModal('modal-log')">✕</div>
+    </div>
+    <div class="modal-bd">
+      <table>
+        <thead>
+          <tr><th>操作时间</th><th>操作人</th><th>操作记录</th></tr>
+        </thead>
+        <tbody id="log-body"></tbody>
+      </table>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" onclick="closeModal('modal-log')">关 闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal: 发起展位调整申请 ============ -->
+<div class="mask" id="modal-apply">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="title">发起展位调整申请</div>
+      <div class="close" onclick="closeModal('modal-apply')">✕</div>
+    </div>
+    <div class="modal-bd">
+      <div class="form-row">
+        <div class="field">
+          <label class="req">门店代码/名称</label>
+          <input type="text" id="a-store" style="width:100%;" readonly>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:16px;">
+        <label class="req">申请理由</label>
+        <textarea rows="4" id="a-desc" style="width:100%;" placeholder="请定量描述改什么、理由、方案"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>展厅面积（设计使用面积）</label>
+          <input type="text" id="a-area" style="width:100%;">
+        </div>
+        <div class="field">
+          <label>总展位数</label>
+          <input type="text" id="a-total" style="width:100%;">
+        </div>
+        <div class="field">
+          <label>小米展位数</label>
+          <input type="text" id="a-mi" style="width:100%;">
+        </div>
+        <div class="field">
+          <label>澎程展位数</label>
+          <input type="text" id="a-peng" style="width:100%;">
+        </div>
+      </div>
+      <div class="hint" style="margin:-8px 0 18px;">展位字段带出当前值作为参考，申请时可填写拟变更值（字段均可不变更）</div>
+      <div class="field" style="margin-bottom:16px;">
+        <label>原展位图纸</label>
+        <div class="file-item readonly-file" id="a-booth-file">
+          <div class="fi-info"><div class="fi-name" id="a-booth-name" onclick="openPreview(this.textContent,'展位图纸预览')">-</div></div>
+        </div>
+        <div class="hint" id="a-booth-empty" style="margin:0;display:none;">暂无文件</div>
+      </div>
+      <div class="field">
+        <label class="req">拟修改方案图纸（PDF / JPEG / PNG，单个文件最大 50M）</label>
+        <div class="file-item" id="a-file" style="display:none;">
+          <span class="fi-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#237ffa" stroke-width="1.5"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg></span>
+          <div class="fi-info"><div class="fi-name" onclick="openPreview('拟改方案图-手绘.jpg','拟修改方案图纸预览')">拟改方案图-手绘.jpg</div></div>
+          <button type="button" class="fi-del" title="删除文件" onclick="removeFile('apply')">✕</button>
+        </div>
+        <button type="button" class="btn btn-upload" id="a-upload" onclick="fakeUploadApply()">＋ 上传文件</button>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" onclick="closeModal('modal-apply')">取 消</button>
+      <button class="btn btn-primary" onclick="submitApply()">提交申请</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal: 图纸预览 ============ -->
+<div class="mask" id="modal-preview">
+  <div class="modal" style="width:820px;">
+    <div class="modal-hd">
+      <div class="title" id="preview-title">展位图纸预览</div>
+      <div class="close" onclick="closeModal('modal-preview')">✕</div>
+    </div>
+    <div class="modal-bd">
+      <div class="drawing" style="height:380px;">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#929aa5" stroke-width="1.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="9" cy="8" r="1.4"/></svg>
+        <span id="preview-file">展位图纸 · 终版（PDF）· demo 预览占位</span>
+      </div>
+      <div class="hint">支持 PDF / JPEG / PNG 在线放大预览与下载 · 历史版本留痕可追溯</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" onclick="closeModal('modal-preview')">关 闭</button>
+      <button class="btn btn-primary" onclick="toast('已开始下载（demo 模拟）')">下 载</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== 模拟数据 =====
+const stores = [
+  { code:'X136009', name:'小米汽车陕西省西安市华阳城市展厅', company:'陕西分公司', type:'融合店', status:'营业中', area:186, total:6, mi:4, peng:2, drawing:true, applying:true, approver:'zhaofu', fullDrawing:true },
+  { code:'CB13812', name:'小米汽车北京亦庄交付中心', company:'北京分公司', type:'交付中心', status:'营业中', area:420, total:12, mi:8, peng:4, drawing:true, fullDrawing:true },
+  { code:'X210455', name:'小米汽车上海浦东世纪汇融合店', company:'上海分公司', type:'融合店-K', status:'在建中', area:152, total:5, mi:3, peng:2, drawing:false, fullDrawing:false },
+  { code:'CB09231', name:'小米汽车广东广州增城万达2S', company:'广东分公司', type:'2S店', status:'暂停营业', area:310, total:9, mi:6, peng:3, drawing:true, fullDrawing:true },
+  { code:'X078112', name:'小米汽车四川成都天府长岛1S', company:'四川分公司', type:'1S店', status:'已闭店', area:98, total:3, mi:2, peng:1, drawing:true, fullDrawing:true },
+  { code:'X155002', name:'小米汽车北京海淀清河万象汇融合店', company:'北京分公司', type:'融合店', status:'营业中', area:204, total:7, mi:5, peng:2, drawing:true, fullDrawing:true },
+  { code:'CB14567', name:'小米汽车上海嘉定交付中心', company:'上海分公司', type:'交付中心', status:'营业中', area:460, total:14, mi:9, peng:5, drawing:false, fullDrawing:true },
+  { code:'X189231', name:'小米汽车广东深圳南山海岸城融合店', company:'广东分公司', type:'融合店', status:'营业中', area:176, total:6, mi:4, peng:2, drawing:true, fullDrawing:true },
+  { code:'CB11208', name:'小米汽车陕西西安高新2S', company:'陕西分公司', type:'2S店', status:'在建中', area:288, total:8, mi:5, peng:3, drawing:false, fullDrawing:false },
+  { code:'X066412', name:'小米汽车四川成都太古里融合店', company:'四川分公司', type:'融合店-K', status:'营业中', area:142, total:5, mi:3, peng:2, drawing:true, fullDrawing:true },
+  { code:'X201177', name:'小米汽车北京朝阳合生汇融合店', company:'北京分公司', type:'融合店-K', status:'营业中', area:135, total:4, mi:3, peng:1, drawing:true, fullDrawing:true },
+  { code:'X220518', name:'小米汽车北京丰台丽泽天街融合店', company:'北京分公司', type:'融合店', status:'营业中', area:168, total:6, mi:4, peng:2, drawing:true, fullDrawing:true },
+  { code:'CB15023', name:'小米汽车北京顺义交付中心', company:'北京分公司', type:'交付中心', status:'在建中', area:405, total:12, mi:8, peng:4, drawing:false, fullDrawing:true },
+  { code:'X233067', name:'小米汽车北京大兴西红门汇聚融合店', company:'北京分公司', type:'融合店-K', status:'暂停营业', area:128, total:4, mi:3, peng:1, drawing:true, fullDrawing:true },
+  { code:'CB08765', name:'小米汽车广东东莞寮步交付中心', company:'广东分公司', type:'交付中心', status:'闭店中', area:390, total:11, mi:7, peng:4, drawing:true, fullDrawing:true },
+  { code:'X147880', name:'小米汽车上海徐汇滨江1S', company:'上海分公司', type:'1S店', status:'掉店', area:102, total:3, mi:2, peng:1, drawing:true, fullDrawing:true },
+  { code:'X173005', name:'小米汽车陕西宝鸡高新融合店', company:'陕西分公司', type:'融合店', status:'已废弃', area:168, total:6, mi:4, peng:2, drawing:true, fullDrawing:true },
+  { code:'X300012', name:'小米汽车江苏南京新街口城市展厅', company:'江苏分公司', type:'城市展厅', status:'营业中', area:120, total:4, mi:3, peng:1, drawing:true, fullDrawing:true },
+  { code:'X301188', name:'小米汽车浙江杭州滨江卫星店', company:'浙江分公司', type:'卫星店', status:'在建中', area:60, total:2, mi:2, peng:0, drawing:false, fullDrawing:false },
+];
+
+const STATUS_TAG = {
+  '营业中':'tag-green', '在建中':'tag-orange', '暂停营业':'tag-gray',
+  '闭店中':'tag-red', '已闭店':'tag-red', '掉店':'tag-red', '已废弃':'tag-gray'
+};
+const CANNOT_APPLY = ['闭店中','已闭店','掉店','已废弃'];
+const PAGE_SIZE = 5;
+
+let currentRole = 'hq';
+let filtered = stores.slice();
+let page = 1;
+
+// ===== 身份切换 =====
+function setRole(r) {
+  currentRole = r;
+  const names = {
+    hq:'李艳（汽车网发）', branch:'李艳（北京分公司）', designer:'张工（项目设计师）',
+    approver:'赵副总（车副总 · 初审节点）', design:'张工（项目设计师 · 设计出图节点）', final:'周渠道（网发渠道发展 · 终审节点）'
+  };
+  ['hq','branch','designer','approver','design','final'].forEach(k => {
+    document.getElementById('ud-'+k).classList.toggle('active', r === k);
+  });
+  document.getElementById('user-name').textContent = names[r];
+  document.getElementById('user-dropdown').classList.remove('show');
+  const isApprover = r === 'approver', isDesign = r === 'design', isFinal = r === 'final';
+  document.getElementById('view-booth').style.display = (isApprover||isDesign||isFinal) ? 'none' : '';
+  document.getElementById('view-review').style.display = isApprover ? '' : 'none';
+  document.getElementById('view-design').style.display = isDesign ? '' : 'none';
+  document.getElementById('view-final').style.display = isFinal ? '' : 'none';
+  const titles = { approver:'小米审批 · 初审', design:'小米审批 · 设计出图', final:'小米审批 · 终审' };
+  const crumbs = {
+    approver:'展位变更审批 · 初审节点（车副总 → 网发渠道发展 → 工程/米家设计负责人）',
+    design:'展位变更审批 · 设计出图节点（项目设计师）',
+    final:'展位变更审批 · 终审节点（网发渠道发展 → 网发总经理）'
+  };
+  document.getElementById('page-title').textContent = titles[r] || '展位管理';
+  document.getElementById('page-crumb').textContent = crumbs[r] || '数字门店 · 展位数据 · 图纸 · 调整申请';
+  // 分公司：锁定本分公司筛选
+  const msCompany = document.getElementById('f-company');
+  if (r === 'branch') {
+    msCompany.dataset.locked = '北京分公司';
+  } else {
+    delete msCompany.dataset.locked;
+  }
+  if (isApprover) renderReview();
+  else if (isDesign) renderDesign();
+  else if (isFinal) renderFinal();
+  else { resetFilter(); }
+  toast('已切换身份：' + names[r]);
+}
+
+function toggleUserMenu(e) {
+  e.stopPropagation();
+  document.getElementById('user-dropdown').classList.toggle('show');
+}
+document.addEventListener('click', () => {
+  document.getElementById('user-dropdown').classList.remove('show');
+  document.querySelectorAll('.ms-menu.show').forEach(m => m.classList.remove('show'));
+});
+
+// ===== 多选下拉 =====
+const MS_OPTIONS = {
+  'f-company': ['北京分公司','陕西分公司','上海分公司','广东分公司','四川分公司','江苏分公司','浙江分公司'],
+  'f-type': ['融合店','融合店-K','交付中心','2S店','1S店','城市展厅','卫星店'],
+  'f-status': ['营业中','在建中','暂停营业','闭店中','已闭店','掉店','已废弃'],
+  'f-progress': ['已上传','审批中','未上传']
+};
+function initMs() {
+  Object.entries(MS_OPTIONS).forEach(([id, opts]) => {
+    const menu = document.querySelector('#'+id+' .ms-menu');
+    menu.innerHTML = opts.map(o =>
+      `<label><input type="checkbox" value="${o}" onchange="msChanged('${id}')">${o}</label>`
+    ).join('');
+    menu.addEventListener('click', e => e.stopPropagation());
+    msChanged(id);
+  });
+}
+function toggleMs(e, btn) {
+  e.stopPropagation();
+  const menu = btn.nextElementSibling;
+  const show = menu.classList.contains('show');
+  document.querySelectorAll('.ms-menu.show').forEach(m => m.classList.remove('show'));
+  menu.classList.toggle('show', !show);
+}
+function msChanged(id) {
+  const boxes = [...document.querySelectorAll('#'+id+' .ms-menu input')];
+  const checked = boxes.filter(b => b.checked).map(b => b.value);
+  const btn = document.querySelector('#'+id+' .ms-btn');
+  btn.textContent = (checked.length === 0 || checked.length === boxes.length) ? '全部' :
+    (checked.length <= 2 ? checked.join('、') : checked[0] + ' 等' + checked.length + '项');
+}
+function msValues(id) {
+  const boxes = [...document.querySelectorAll('#'+id+' .ms-menu input')];
+  const checked = boxes.filter(b => b.checked).map(b => b.value);
+  return checked.length === boxes.length ? [] : checked; // 空数组=全部
+}
+function resetMs(id) {
+  document.querySelectorAll('#'+id+' .ms-menu input').forEach(b => b.checked = false);
+  msChanged(id);
+}
+
+// ===== 筛选 =====
+function applyFilter() {
+  const companies = msValues('f-company');
+  const types = msValues('f-type');
+  const statuses = msValues('f-status');
+  const progresses = msValues('f-progress');
+  const kw = document.getElementById('f-keyword').value.trim().toLowerCase();
+  const locked = document.getElementById('f-company').dataset.locked;
+  const progressOf = s => s.applying ? '审批中' : (s.drawing ? '已上传' : '未上传');
+  filtered = stores.filter(s =>
+    (currentRole !== 'branch' || s.company === '北京分公司') &&
+    (!locked || s.company === locked) &&
+    (companies.length === 0 || companies.includes(s.company)) &&
+    (types.length === 0 || types.includes(s.type)) &&
+    (statuses.length === 0 || statuses.includes(s.status)) &&
+    (progresses.length === 0 || progresses.includes(progressOf(s))) &&
+    (!kw || s.name.toLowerCase().includes(kw) || s.code.toLowerCase().includes(kw))
+  );
+  page = 1;
+  renderAll();
+}
+function resetFilter() {
+  document.getElementById('f-keyword').value = '';
+  ['f-company','f-type','f-status','f-progress'].forEach(resetMs);
+  applyFilter();
+}
+function filterMissing() {
+  resetFilter();
+  document.querySelectorAll('#f-progress .ms-menu input').forEach(b => b.checked = (b.value === '未上传'));
+  msChanged('f-progress');
+  applyFilter();
+  toast('已筛选出展位图纸未上传的门店');
+}
+
+// ===== 渲染 =====
+function renderAll() { renderStats(); renderTable(); renderPagination(); }
+
+function renderStats() {
+  const n = filtered.length;
+  const total = filtered.reduce((a,s) => a + s.total, 0);
+  const mi = filtered.reduce((a,s) => a + s.mi, 0);
+  const peng = filtered.reduce((a,s) => a + s.peng, 0);
+  const hasDrawing = filtered.filter(s => s.drawing).length;
+  document.getElementById('s-total').textContent = total.toLocaleString();
+  document.getElementById('s-mi').textContent = mi.toLocaleString();
+  document.getElementById('s-peng').textContent = peng.toLocaleString();
+  document.getElementById('s-cover').textContent = n ? (hasDrawing / n * 100).toFixed(2) : '0.00';
+  document.getElementById('s-scope').textContent = `基于所选门店范围（${n} 家）`;
+  document.getElementById('s-mi-pct').textContent = `占总展位数比例 ${total ? (mi/total*100).toFixed(2) : '0.00'}%`;
+  document.getElementById('s-peng-pct').textContent = `占总展位数比例 ${total ? (peng/total*100).toFixed(2) : '0.00'}%`;
+  document.getElementById('s-missing').textContent = `${n - hasDrawing} 家缺失`;
+  const missing = filtered.filter(s => !s.drawing).length;
+  document.getElementById('missing-text').textContent =
+    `${missing} 家门店展位信息未上传，请尽快补齐（飞书已提醒指定人，将持续提醒至补齐）`;
+  document.getElementById('missing-alert').style.display = missing ? 'flex' : 'none';
+  document.getElementById('list-count').textContent = `共 ${n} 家`;
+}
+
+function renderTable() {
+  const start = (page - 1) * PAGE_SIZE;
+  const rows = filtered.slice(start, start + PAGE_SIZE);
+  document.getElementById('tbody').innerHTML = rows.map(s => {
+    const canApply = !CANNOT_APPLY.includes(s.status) && !s.applying;
+    const drawingTag = s.applying
+      ? `<span class="tag tag-orange">审批中</span><span class="hint" style="margin:0 0 0 6px;">${s.approver||''}</span>`
+      : s.drawing
+        ? '<span class="tag tag-blue">已上传</span>'
+        : '<span class="tag tag-red">未上传</span>';
+    const fileCell = s.drawing
+      ? `<button class="btn-link" onclick="openPreview('${s.code}-展位图-终版.pdf','展位图纸预览')">${s.code}-展位图-终版.pdf</button>`
+      : '<span class="hint" style="margin:0;">-</span>';
+    const fullCell = s.fullDrawing
+      ? `<button class="btn-link" onclick="openPreview('${s.code}-全套图纸.pdf','项目全套图纸预览')">${s.code}-全套图纸.pdf</button>`
+      : '<span class="hint" style="margin:0;">-</span>';
+    const ops = currentRole === 'branch'
+      ? (canApply
+          ? `<button class="btn-link" onclick="openApply('${s.code}')">申请调整</button>`
+          : '<button class="btn-link" disabled>申请调整</button>')
+      : `<button class="btn-link" ${canApply ? `onclick="openEdit('${s.code}')"` : 'disabled'}>编辑</button>
+         <button class="btn-link" onclick="openLog('${s.code}')">日志</button>`;
+    return `<tr>
+      <td>${s.code}</td>
+      <td>${s.name}</td>
+      <td>${s.company}</td>
+      <td>${s.type}</td>
+      <td><span class="tag ${STATUS_TAG[s.status]}">${s.status}</span></td>
+      <td class="num">${s.area}</td>
+      <td class="num">${s.total}</td>
+      <td class="num">${s.mi}</td>
+      <td class="num">${s.peng}</td>
+      <td style="white-space:nowrap;">${drawingTag}</td>
+      <td>${fileCell}</td>
+      <td>${fullCell}</td>
+      <td style="white-space:nowrap;">${ops}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="13" style="text-align:center;color:var(--text-300);padding:32px;">暂无匹配数据，请调整筛选条件</td></tr>`;
+}
+
+function renderPagination() {
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const el = document.getElementById('pagination');
+  let html = `共 ${filtered.length} 条`;
+  html += `<button class="page-btn" ${page<=1?'disabled':''} onclick="gotoPage(${page-1})">‹</button>`;
+  for (let i = 1; i <= pages; i++) {
+    html += `<button class="page-btn ${i===page?'cur':''}" onclick="gotoPage(${i})">${i}</button>`;
+  }
+  html += `<button class="page-btn" ${page>=pages?'disabled':''} onclick="gotoPage(${page+1})">›</button>`;
+  el.innerHTML = html;
+}
+function gotoPage(p) {
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (p < 1 || p > pages) return;
+  page = p;
+  renderTable(); renderPagination();
+}
+</script>
+<script>
+// ===== 弹窗通用 =====
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.mask').forEach(m => m.addEventListener('click', e => {
+  if (e.target === m) m.classList.remove('show');
+}));
+function getStore(code) { return stores.find(s => s.code === code); }
+
+// ===== 操作日志 =====
+function ensureHistory(s) {
+  if (!s.history) {
+    s.history = [
+      { time:'2026-12-08 14:32:10', who:'wanglei3', lines:['- 展位图纸：由 【展位图-V2.pdf】 更改为 【展位图-V3.pdf】'] },
+      { time:'2026-09-20 10:05:33', who:'liyan66', lines:[
+        `- 小米展位数：由 【${Math.max(0,s.mi-1)}】 更改为 【${s.mi}】`,
+        `- 澎程展位数：由 【${Math.max(0,s.peng-1)}】 更改为 【${s.peng}】`] },
+      { time:'2026-06-12 09:00:41', who:'zhanggong2', lines:[`- 新建展位信息 【${s.code}】`] },
+    ];
+  }
+  return s.history;
+}
+function openLog(code) {
+  const s = getStore(code);
+  document.getElementById('log-title').textContent = `操作日志 · ${s.code} ${s.name}`;
+  document.getElementById('log-body').innerHTML = ensureHistory(s).map(h => `<tr>
+    <td style="white-space:nowrap;">${h.time}</td>
+    <td style="white-space:nowrap;">${h.who}</td>
+    <td>${h.lines.map(l => `<div style="margin:2px 0;">${l}</div>`).join('')}</td>
+  </tr>`).join('');
+  openModal('modal-log');
+}
+
+// ===== 编辑弹窗（汽车网发 / 项目设计师） =====
+let editCode = null, boothUploaded = false, fullUploaded = false;
+function openEdit(code) {
+  const s = getStore(code);
+  editCode = code; boothUploaded = false; fullUploaded = false;
+  const isDesigner = currentRole === 'designer';
+  document.getElementById('edit-title').textContent = isDesigner
+    ? `编辑项目全套图纸 · ${s.code} ${s.name}`
+    : `编辑展位信息 · ${s.code} ${s.name}`;
+  document.getElementById('e-area').value = s.area;
+  document.getElementById('e-total').value = s.total;
+  document.getElementById('e-mi').value = s.mi;
+  document.getElementById('e-peng').value = s.peng;
+  ['e-area','e-total','e-mi','e-peng'].forEach(id => document.getElementById(id).readOnly = isDesigner);
+  ['lb-area','lb-total','lb-mi','lb-peng','lb-booth'].forEach(id =>
+    document.getElementById(id).classList.toggle('no-req', isDesigner));
+  document.getElementById('edit-check-hint').style.display = isDesigner ? 'none' : '';
+  // 展位图纸
+  document.getElementById('e-file-row').style.display = s.drawing ? '' : 'none';
+  if (s.drawing) document.getElementById('e-file-name').textContent = `${s.code}-展位图-终版.pdf`;
+  document.getElementById('e-booth-upload').style.display = isDesigner ? 'none' : '';
+  document.getElementById('e-file-row').classList.toggle('readonly-file', isDesigner);
+  document.getElementById('e-file-del').style.display = isDesigner ? 'none' : '';
+  // 项目全套图纸
+  document.getElementById('e-full-name').textContent = s.fullDrawing ? `${s.code}-全套图纸.pdf` : '暂无文件';
+  document.getElementById('e-full-upload').style.display = isDesigner ? '' : 'none';
+  document.getElementById('e-full-del').style.display = isDesigner ? '' : 'none';
+  document.getElementById('e-full-hint').textContent = isDesigner
+    ? '项目设计师：仅可维护项目全套图纸（PDF 及源文件，单个文件最大 50M）'
+    : '汽车网发角色：项目全套图纸只读展示，由项目设计师维护';
+  openModal('modal-edit');
+}
+function fakeUploadBooth() {
+  boothUploaded = true;
+  document.getElementById('e-file-row').style.display = '';
+  document.getElementById('e-file-row').classList.remove('readonly-file');
+  document.getElementById('e-file-del').style.display = '';
+  document.getElementById('e-file-name').textContent = '展位图-新版本.pdf';
+  toast('展位图纸上传成功（demo 模拟）');
+}
+function fakeUploadFull() {
+  fullUploaded = true;
+  document.getElementById('e-full-name').textContent = '项目全套图纸-新版本.pdf';
+  document.getElementById('e-full-del').style.display = '';
+  toast('项目全套图纸上传成功（demo 模拟）');
+}
+function removeFile(kind) {
+  if (kind === 'booth') { document.getElementById('e-file-row').style.display = 'none'; boothUploaded = false; }
+  else if (kind === 'full') { document.getElementById('e-full-name').textContent = '暂无文件'; document.getElementById('e-full-del').style.display = 'none'; fullUploaded = false; }
+  else if (kind === 'apply') { document.getElementById('a-file').style.display = 'none'; applyUploaded = false; }
+  else if (kind === 'final') { document.getElementById('d-file').style.display = 'none'; designUploaded = false; }
+  toast('文件已删除，可重新上传（demo 模拟）');
+}
+function saveEdit() {
+  const s = getStore(editCode);
+  if (currentRole === 'designer') {
+    if (!fullUploaded && !s.fullDrawing) { toast('请先上传项目全套图纸', true); return; }
+    if (fullUploaded) {
+      ensureHistory(s).unshift({
+        time: nowStr(), who: 'zhanggong2',
+        lines: [`- 项目全套图纸：由 【${s.fullDrawing ? s.code+'-全套图纸.pdf' : '缺失'}】 更改为 【${s.code}-全套图纸-新版本.pdf】`]
+      });
+      s.fullDrawing = true;
+    }
+    closeModal('modal-edit'); renderAll();
+    toast('项目全套图纸已更新');
+    return;
+  }
+  const area = Number(document.getElementById('e-area').value);
+  const total = Number(document.getElementById('e-total').value);
+  const mi = Number(document.getElementById('e-mi').value);
+  const peng = Number(document.getElementById('e-peng').value);
+  if (![area,total,mi,peng].every(v => Number.isFinite(v) && v >= 0)) {
+    toast('请输入有效的数字', true); return;
+  }
+  if (total < mi + peng) {
+    toast('校验失败：总展位数需 ≥ 小米展位数 + 澎程展位数', true); return;
+  }
+  const totalChanged = total !== s.total || mi !== s.mi || peng !== s.peng;
+  if (totalChanged && !s.drawing && !boothUploaded) {
+    toast('展位数已变更，必须同步上传新图纸', true); return;
+  }
+  const lines = [];
+  if (area !== s.area) lines.push(`- 展厅面积：由 【${s.area}㎡】 更改为 【${area}㎡】`);
+  if (total !== s.total) lines.push(`- 总展位数：由 【${s.total}】 更改为 【${total}】`);
+  if (mi !== s.mi) lines.push(`- 小米展位数：由 【${s.mi}】 更改为 【${mi}】`);
+  if (peng !== s.peng) lines.push(`- 澎程展位数：由 【${s.peng}】 更改为 【${peng}】`);
+  if (boothUploaded) lines.push(`- 展位图纸：由 【${s.drawing ? s.code+'-展位图-终版.pdf' : '缺失'}】 更改为 【展位图-新版本.pdf】`);
+  s.area = area; s.total = total; s.mi = mi; s.peng = peng;
+  if (boothUploaded) { s.drawing = true; }
+  if (lines.length) ensureHistory(s).unshift({ time: nowStr(), who: 'liyan66', lines });
+  closeModal('modal-edit'); renderAll();
+  toast('保存成功，数据已更新（总部修改免审批）');
+}
+function nowStr() {
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+// ===== 发起展位调整申请 =====
+let applyCode = null, applyUploaded = false;
+function openApply(code) {
+  const s = getStore(code);
+  applyCode = code; applyUploaded = false;
+  document.getElementById('a-store').value = `${s.code} ${s.name}`;
+  document.getElementById('a-area').value = s.area;
+  document.getElementById('a-total').value = s.total;
+  document.getElementById('a-mi').value = s.mi;
+  document.getElementById('a-peng').value = s.peng;
+  document.getElementById('a-booth-file').style.display = s.drawing ? '' : 'none';
+  document.getElementById('a-booth-empty').style.display = s.drawing ? 'none' : '';
+  if (s.drawing) document.getElementById('a-booth-name').textContent = `${s.code}-展位图-终版.pdf`;
+  document.getElementById('a-desc').value = '';
+  document.getElementById('a-file').style.display = 'none';
+  openModal('modal-apply');
+}
+function fakeUploadApply() {
+  applyUploaded = true;
+  document.getElementById('a-file').style.display = '';
+  toast('拟修改方案图纸上传成功（demo 模拟）');
+}
+function submitApply() {
+  const desc = document.getElementById('a-desc').value.trim();
+  if (!desc) { toast('请填写需求描述', true); return; }
+  if (!applyUploaded) { toast('请上传拟修改方案图纸', true); return; }
+  const s = getStore(applyCode);
+  s.applying = true; s.approver = 'zhaofu';
+  ensureHistory(s).unshift({ time: nowStr(), who: 'liyan66', lines: ['- 发起展位调整申请，进入审批流'] });
+  closeModal('modal-apply'); renderAll();
+  toast('申请已提交，进入审批流，可前往小米审批查看进度');
+}
+
+// ===== 图纸预览 =====
+function openPreview(file, title) {
+  document.getElementById('preview-title').textContent = `${title} · ${file}`;
+  document.getElementById('preview-file').textContent = `${file} · demo 预览占位`;
+  openModal('modal-preview');
+}
+
+// ===== 小米审批：共用数据 =====
+const orderData = {
+  id: 'SP-20261216-0001',
+  title: 'CB15023小米汽车北京顺义交付中心-展位变更审批',
+  store: '小米汽车北京顺义交付中心（CB15023）',
+  type: '交付中心',
+  applicant: '王磊（wanglei3）',
+  time: '2026-12-16 11:05:00',
+  reason: '展厅改造：交付区展车位由 12 个调整为 14 个，小米展位 8 个、澎程展位 6 个，展厅面积调整为 420㎡（设计使用面积）。方案已与区域沟通，拟改方案图见右图。',
+  changes: [
+    { f:'展厅面积（设计使用面积）', o:'405㎡', n:'420㎡' },
+    { f:'总展位数', o:'12', n:'14' },
+    { f:'小米展位数', o:'8', n:'8' },
+    { f:'澎程展位数', o:'4', n:'6' },
+  ],
+  designValues: [
+    { f:'展厅面积（设计使用面积）', v:'420㎡' },
+    { f:'总展位数', v:'14' },
+    { f:'小米展位数', v:'8' },
+    { f:'澎程展位数', v:'6' },
+  ],
+  flowChain: [
+    { name:'发起节点', who:'王磊' },
+    { name:'初审节点', who:'赵副总 → 网发渠道发展 → 集团工程设计负责人' },
+    { name:'设计出图节点', who:'张工（项目设计师）' },
+    { name:'终审节点', who:'网发渠道发展 → 网发总经理' },
+    { name:'数据更新', who:'系统自动（数字门店）' },
+  ],
+  ops: [
+    { who:'wanglei3', node:'发起节点', time:'2026-12-16 11:05:00', act:'提交审批', cls:'op-green', opinion:'展厅改造提报' },
+    { who:'zhaofu', node:'初审节点', time:'2026-12-16 14:40:00', act:'同意', cls:'op-green', opinion:'同意，推送设计出图' },
+    { who:'zhanggong2', node:'设计出图节点', time:'2026-12-16 16:00:00', act:'同意', cls:'op-blue', opinion:'终版图已回贴' },
+  ],
+};
+function renderChanges(el, changes) {
+  document.getElementById(el).innerHTML = changes.map(c => {
+    const same = c.o === c.n;
+    return `<div class="change-row${same?' same':''}">
+      <span class="cf">${c.f}</span>
+      <span class="cv-old">${c.o}</span><span class="cv-arrow">→</span><span class="cv-new">${c.n}</span>
+    </div>`;
+  }).join('');
+}
+function renderFlow(el, curIdx) {
+  document.getElementById(el).innerHTML = orderData.flowChain.map((f, i) => {
+    const cls = i < curIdx ? 'done' : (i === curIdx ? 'cur' : 'future');
+    return `<div class="flow-node ${cls}">
+      <div class="fn-dot"></div>
+      <div class="fn-card"><div class="fn-name">${f.name}</div><div class="fn-who">${f.who}</div></div>
+    </div>`;
+  }).join('');
+}
+function renderOps(el, ops) {
+  document.getElementById(el).innerHTML = ops.map((o, i) => `<tr>
+    <td>${i+1}</td><td>${o.who}</td><td>${o.node}</td><td>单签</td><td>${o.time}</td>
+    <td><span class="op ${o.cls}">${o.act}</span></td><td>${o.opinion||'-'}</td>
+  </tr>`).join('');
+}
+function renderDesc(el) {
+  document.getElementById(el).innerHTML = `
+    <div class="k">门店</div><div class="v">${orderData.store}</div>
+    <div class="k">门店类型</div><div class="v">${orderData.type}</div>`;
+}
+
+// ===== 初审节点 =====
+function renderReview() {
+  renderDesc('review-desc');
+  document.getElementById('review-reason').textContent = orderData.reason;
+  renderChanges('review-changes', orderData.changes);
+  renderFlow('review-flow', 1);
+  renderOps('review-ops', orderData.ops.slice(0, 1));
+}
+function reviewAction(ok) {
+  if (!ok) {
+    const opinion = prompt('驳回：审批意见必填');
+    if (!opinion || !opinion.trim()) { toast('驳回需填写审批意见', true); return; }
+    toast('已驳回，申请人可修改后重新提交');
+  } else {
+    toast('已同意，流转至设计出图节点（项目设计师）');
+    document.getElementById('review-status').className = 'tag tag-green';
+    document.getElementById('review-status').textContent = '已同意';
+    document.getElementById('review-actions').querySelectorAll('button').forEach(b => b.style.display = 'none');
+    renderOps('review-ops', [
+      ...orderData.ops.slice(0,1),
+      { who:'zhaofu', node:'初审节点', time: nowStr(), act:'同意', cls:'op-green', opinion:'同意，推送设计出图' }
+    ]);
+  }
+}
+
+// ===== 设计出图节点 =====
+let designUploaded = false;
+function renderDesign() {
+  renderDesc('design-desc');
+  document.getElementById('design-reason').textContent = orderData.reason;
+  renderChanges('design-changes', orderData.changes);
+  // 出图填写默认带出申请拟变更值
+  document.getElementById('d-area').value = '420';
+  document.getElementById('d-total').value = '14';
+  document.getElementById('d-mi').value = '8';
+  document.getElementById('d-peng').value = '6';
+  designUploaded = false;
+  document.getElementById('d-file').style.display = 'none';
+  renderFlow('design-flow', 2);
+  renderOps('design-ops', orderData.ops.slice(0, 2));
+}
+function fakeUploadFinal() {
+  designUploaded = true;
+  document.getElementById('d-file').style.display = '';
+  toast('展位图纸终版上传成功（demo 模拟）');
+}
+function designAction(ok) {
+  if (ok) {
+    const fields = ['d-area','d-total','d-mi','d-peng'];
+    const empty = fields.some(id => !document.getElementById(id).value.trim());
+    if (empty) { toast('请填写展厅面积、总展位数、小米展位数、澎程展位数', true); return; }
+    if (!designUploaded) { toast('必须上传展位图纸终版', true); return; }
+    toast('已同意并确认出图，流转至终审节点（网发渠道发展 → 网发总经理）');
+  } else {
+    const opinion = prompt('驳回：审批意见必填（出图填写部分可不填）');
+    if (!opinion || !opinion.trim()) { toast('驳回需填写审批意见', true); return; }
+    toast('已驳回，申请人可修改后重新提交');
+  }
+}
+
+// ===== 终审节点 =====
+function renderFinal() {
+  renderDesc('final-desc');
+  document.getElementById('final-reason').textContent = orderData.reason;
+  renderChanges('final-changes', orderData.changes);
+  document.getElementById('final-design-values').innerHTML = orderData.designValues.map(d => `
+    <div class="change-row"><span class="cf">${d.f}</span>
+    <span class="cv-new">设计确认值：${d.v}</span></div>`).join('');
+  renderFlow('final-flow', 3);
+  renderOps('final-ops', orderData.ops);
+}
+function finalAction(ok) {
+  if (ok) {
+    toast('已同意：设计填写的展位面积、总展位数、小米展位数、澎程展位数、展位图纸终版已更新到数字门店系统');
+  } else {
+    const opinion = prompt('驳回：审批建议必填');
+    if (!opinion || !opinion.trim()) { toast('驳回需填写审批建议', true); return; }
+    toast('已驳回，退回设计重新出图');
+  }
+}
+
+// ===== Toast =====
+let toastTimer = null;
+function toast(msg, isErr) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.toggle('err', !!isErr);
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// ===== init =====
+initMs();
+applyFilter();
+</script>
+</body>
+</html>
