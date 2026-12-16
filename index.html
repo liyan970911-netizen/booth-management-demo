@@ -610,13 +610,9 @@ th.num { text-align: right; }
         </div>
       </div>
       <div class="field">
-        <label class="req">展位图纸终版（PDF / JPEG / PNG，单个文件最大 50M）</label>
-        <div class="file-item" id="d-file" style="display:none;">
-          <span class="fi-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#237ffa" stroke-width="1.5"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg></span>
-          <div class="fi-info"><div class="fi-name" onclick="openPreview('CB15023-展位图-终版图.pdf','展位图纸终版预览')">CB15023-展位图-终版图.pdf</div></div>
-          <button type="button" class="fi-del" title="删除文件" onclick="removeFile('final')">✕</button>
-        </div>
-        <button type="button" class="btn btn-upload" id="d-upload" onclick="fakeUploadFinal()">＋ 上传展位图纸终版</button>
+        <label class="req">展位图纸终版（PDF / JPEG / PNG，支持上传多个文件，单个文件最大 50M）</label>
+        <div class="file-list" id="d-file-list"></div>
+        <button type="button" class="btn btn-upload" id="d-upload" onclick="fakeUploadFinal()">＋ 上传展位图纸终版（可多选）</button><button type="button" class="btn btn-upload" id="d-upload" onclick="fakeUploadFinal()">＋ 上传展位图纸终版</button>
         <div class="hint">驳回时审批意见必填，出图填写部分可不填</div>
       </div>
 
@@ -718,23 +714,15 @@ th.num { text-align: right; }
       <div class="hint" style="margin:-8px 0 18px;" id="edit-check-hint">校验：总展位数 ≥ 小米展位数 + 澎程展位数；展位数变更时必须同步上传新图纸</div>
 
       <div class="field" style="margin-bottom:16px;">
-        <label class="req" id="lb-booth">展位图纸（PDF / JPEG / PNG，单个文件最大 50M）</label>
-        <div class="file-item" id="e-file-row">
-          <span class="fi-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#237ffa" stroke-width="1.5"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg></span>
-          <div class="fi-info"><div class="fi-name" id="e-file-name" onclick="openPreview(this.textContent,'展位图纸预览')">-</div></div>
-          <button type="button" class="fi-del" id="e-file-del" title="删除文件" onclick="removeFile('booth')">✕</button>
-        </div>
-        <button type="button" class="btn btn-upload" id="e-booth-upload" onclick="fakeUploadBooth()">＋ 上传文件</button>
+        <label class="req" id="lb-booth">展位图纸（PDF / JPEG / PNG，支持上传多个文件，单个文件最大 50M）</label>
+        <div class="file-list" id="e-file-list"></div>
+        <button type="button" class="btn btn-upload" id="e-booth-upload" onclick="fakeUploadBooth()">＋ 上传文件（可多选）</button><button type="button" class="btn btn-upload" id="e-booth-upload" onclick="fakeUploadBooth()">＋ 上传文件</button>
       </div>
 
       <div class="field">
         <label id="lb-full">项目全套图纸（PDF 及源文件）</label>
-        <div class="file-item" id="e-full-file">
-          <span class="fi-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#237ffa" stroke-width="1.5"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg></span>
-          <div class="fi-info"><div class="fi-name" id="e-full-name" onclick="openPreview(this.textContent,'项目全套图纸预览')">项目全套图纸（含交付区/服务区/外场）</div></div>
-          <button type="button" class="fi-del" id="e-full-del" style="display:none;" title="删除文件" onclick="removeFile('full')">✕</button>
-        </div>
-        <button type="button" class="btn btn-upload" id="e-full-upload" style="display:none;" onclick="fakeUploadFull()">＋ 上传项目全套图纸</button>
+        <div class="file-list" id="e-full-list"></div>
+        <button type="button" class="btn btn-upload" id="e-full-upload" style="display:none;" onclick="fakeUploadFull()">＋ 上传项目全套图纸（可多选）</button><button type="button" class="btn btn-upload" id="e-full-upload" style="display:none;" onclick="fakeUploadFull()">＋ 上传项目全套图纸</button>
         <div class="hint" id="e-full-hint">汽车网发角色：项目全套图纸只读展示，由项目设计师维护</div>
       </div>
     </div>
@@ -811,13 +799,9 @@ th.num { text-align: right; }
         <div class="hint" id="a-booth-empty" style="margin:0;display:none;">暂无文件</div>
       </div>
       <div class="field">
-        <label class="req">拟修改方案图纸（PDF / JPEG / PNG，单个文件最大 50M）</label>
-        <div class="file-item" id="a-file" style="display:none;">
-          <span class="fi-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#237ffa" stroke-width="1.5"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg></span>
-          <div class="fi-info"><div class="fi-name" onclick="openPreview('拟改方案图-手绘.jpg','拟修改方案图纸预览')">拟改方案图-手绘.jpg</div></div>
-          <button type="button" class="fi-del" title="删除文件" onclick="removeFile('apply')">✕</button>
-        </div>
-        <button type="button" class="btn btn-upload" id="a-upload" onclick="fakeUploadApply()">＋ 上传文件</button>
+        <label class="req">拟修改方案图纸（PDF / JPEG / PNG，支持上传多个文件，单个文件最大 50M）</label>
+        <div class="file-list" id="a-file-list"></div>
+        <button type="button" class="btn btn-upload" id="a-upload" onclick="fakeUploadApply()">＋ 上传文件（可多选）</button><button type="button" class="btn btn-upload" id="a-upload" onclick="fakeUploadApply()">＋ 上传文件</button>
       </div>
     </div>
     <div class="modal-ft">
@@ -1122,11 +1106,35 @@ function openLog(code) {
 }
 
 // ===== 编辑弹窗（汽车网发 / 项目设计师） =====
-let editCode = null, boothUploaded = false, fullUploaded = false;
+// ===== 文件多选上传（demo 模拟） =====
+const FILE_ICON = '<span class="fi-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#237ffa" stroke-width="1.5"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg></span>';
+function renderFiles(id, files, opts) {
+  const c = document.getElementById(id);
+  if (!files.length) {
+    c.innerHTML = opts.empty ? '<div class="hint" style="margin:0;">暂无文件</div>' : '';
+    return;
+  }
+  c.innerHTML = files.map((f, i) => `
+    <div class="file-item" style="margin-bottom:8px;">
+      ${FILE_ICON}
+      <div class="fi-info"><div class="fi-name" onclick="openPreview('${f}','${opts.title}')">${f}</div></div>
+      ${opts.readonly ? '' : `<button type="button" class="fi-del" title="删除文件" onclick="${opts.del}(${i})">✕</button>`}
+    </div>`).join('');
+}
+function addFiles(files, prefix, ext) {
+  const n = files.length + 1;
+  files.push(`${prefix}${n}.${ext}`, `${prefix}${n + 1}.${ext}`);
+}
+
+// ===== 编辑弹窗（汽车网发 / 项目设计师） =====
+let editCode = null, editBooth = [], editFull = [], editBoothOrig = '', editFullOrig = '';
 function openEdit(code) {
   const s = getStore(code);
-  editCode = code; boothUploaded = false; fullUploaded = false;
+  editCode = code;
   const isDesigner = currentRole === 'designer';
+  editBooth = s.drawing ? [`${s.code}-展位图-终版.pdf`] : [];
+  editFull = s.fullDrawing ? [`${s.code}-全套图纸.pdf`] : [];
+  editBoothOrig = editBooth.join('、'); editFullOrig = editFull.join('、');
   document.getElementById('edit-title').textContent = isDesigner
     ? `编辑项目全套图纸 · ${s.code} ${s.name}`
     : `编辑展位信息 · ${s.code} ${s.name}`;
@@ -1138,50 +1146,44 @@ function openEdit(code) {
   ['lb-area','lb-total','lb-mi','lb-peng','lb-booth'].forEach(id =>
     document.getElementById(id).classList.toggle('no-req', isDesigner));
   document.getElementById('edit-check-hint').style.display = isDesigner ? 'none' : '';
-  // 展位图纸
-  document.getElementById('e-file-row').style.display = s.drawing ? '' : 'none';
-  if (s.drawing) document.getElementById('e-file-name').textContent = `${s.code}-展位图-终版.pdf`;
+  renderFiles('e-file-list', editBooth, { title:'展位图纸预览', del:'delEditBooth', readonly:isDesigner, empty:false });
   document.getElementById('e-booth-upload').style.display = isDesigner ? 'none' : '';
-  document.getElementById('e-file-row').classList.toggle('readonly-file', isDesigner);
-  document.getElementById('e-file-del').style.display = isDesigner ? 'none' : '';
-  // 项目全套图纸
-  document.getElementById('e-full-name').textContent = s.fullDrawing ? `${s.code}-全套图纸.pdf` : '暂无文件';
+  renderFiles('e-full-list', editFull, { title:'项目全套图纸预览', del:'delEditFull', readonly:!isDesigner, empty:!isDesigner });
   document.getElementById('e-full-upload').style.display = isDesigner ? '' : 'none';
-  document.getElementById('e-full-del').style.display = isDesigner ? '' : 'none';
   document.getElementById('e-full-hint').textContent = isDesigner
-    ? '项目设计师：仅可维护项目全套图纸（PDF 及源文件，单个文件最大 50M）'
+    ? '项目设计师：仅可维护项目全套图纸（PDF 及源文件，支持上传多个文件，单个文件最大 50M）'
     : '汽车网发角色：项目全套图纸只读展示，由项目设计师维护';
   openModal('modal-edit');
 }
 function fakeUploadBooth() {
-  boothUploaded = true;
-  document.getElementById('e-file-row').style.display = '';
-  document.getElementById('e-file-row').classList.remove('readonly-file');
-  document.getElementById('e-file-del').style.display = '';
-  document.getElementById('e-file-name').textContent = '展位图-新版本.pdf';
-  toast('展位图纸上传成功（demo 模拟）');
+  addFiles(editBooth, '展位图-新版本', 'pdf');
+  renderFiles('e-file-list', editBooth, { title:'展位图纸预览', del:'delEditBooth', readonly:false, empty:false });
+  toast('已添加 2 个文件（demo 模拟，支持多选上传）');
+}
+function delEditBooth(i) {
+  editBooth.splice(i, 1);
+  renderFiles('e-file-list', editBooth, { title:'展位图纸预览', del:'delEditBooth', readonly:false, empty:false });
+  toast('文件已删除，可重新上传（demo 模拟）');
 }
 function fakeUploadFull() {
-  fullUploaded = true;
-  document.getElementById('e-full-name').textContent = '项目全套图纸-新版本.pdf';
-  document.getElementById('e-full-del').style.display = '';
-  toast('项目全套图纸上传成功（demo 模拟）');
+  addFiles(editFull, '项目全套图纸-新版本', 'pdf');
+  renderFiles('e-full-list', editFull, { title:'项目全套图纸预览', del:'delEditFull', readonly:false, empty:true });
+  toast('已添加 2 个文件（demo 模拟，支持多选上传）');
 }
-function removeFile(kind) {
-  if (kind === 'booth') { document.getElementById('e-file-row').style.display = 'none'; boothUploaded = false; }
-  else if (kind === 'full') { document.getElementById('e-full-name').textContent = '暂无文件'; document.getElementById('e-full-del').style.display = 'none'; fullUploaded = false; }
-  else if (kind === 'apply') { document.getElementById('a-file').style.display = 'none'; applyUploaded = false; }
-  else if (kind === 'final') { document.getElementById('d-file').style.display = 'none'; designUploaded = false; }
+function delEditFull(i) {
+  editFull.splice(i, 1);
+  renderFiles('e-full-list', editFull, { title:'项目全套图纸预览', del:'delEditFull', readonly:false, empty:true });
   toast('文件已删除，可重新上传（demo 模拟）');
 }
 function saveEdit() {
   const s = getStore(editCode);
   if (currentRole === 'designer') {
-    if (!fullUploaded && !s.fullDrawing) { toast('请先上传项目全套图纸', true); return; }
-    if (fullUploaded) {
+    if (!editFull.length) { toast('请先上传项目全套图纸', true); return; }
+    const nowFull = editFull.join('、');
+    if (nowFull !== editFullOrig) {
       ensureHistory(s).unshift({
         time: nowStr(), who: 'zhanggong2',
-        lines: [`- 项目全套图纸：由 【${s.fullDrawing ? s.code+'-全套图纸.pdf' : '缺失'}】 更改为 【${s.code}-全套图纸-新版本.pdf】`]
+        lines: [`- 项目全套图纸：由 【${editFullOrig || '缺失'}】 更改为 【${nowFull}】`]
       });
       s.fullDrawing = true;
     }
@@ -1200,7 +1202,7 @@ function saveEdit() {
     toast('校验失败：总展位数需 ≥ 小米展位数 + 澎程展位数', true); return;
   }
   const totalChanged = total !== s.total || mi !== s.mi || peng !== s.peng;
-  if (totalChanged && !s.drawing && !boothUploaded) {
+  if (totalChanged && !s.drawing && !editBooth.length) {
     toast('展位数已变更，必须同步上传新图纸', true); return;
   }
   const lines = [];
@@ -1208,9 +1210,12 @@ function saveEdit() {
   if (total !== s.total) lines.push(`- 总展位数：由 【${s.total}】 更改为 【${total}】`);
   if (mi !== s.mi) lines.push(`- 小米展位数：由 【${s.mi}】 更改为 【${mi}】`);
   if (peng !== s.peng) lines.push(`- 澎程展位数：由 【${s.peng}】 更改为 【${peng}】`);
-  if (boothUploaded) lines.push(`- 展位图纸：由 【${s.drawing ? s.code+'-展位图-终版.pdf' : '缺失'}】 更改为 【展位图-新版本.pdf】`);
+  const nowBooth = editBooth.join('、');
+  if (nowBooth !== editBoothOrig) {
+    lines.push(`- 展位图纸：由 【${editBoothOrig || '缺失'}】 更改为 【${nowBooth || '缺失'}】`);
+  }
   s.area = area; s.total = total; s.mi = mi; s.peng = peng;
-  if (boothUploaded) { s.drawing = true; }
+  if (nowBooth !== editBoothOrig) s.drawing = editBooth.length > 0;
   if (lines.length) ensureHistory(s).unshift({ time: nowStr(), who: 'liyan66', lines });
   closeModal('modal-edit'); renderAll();
   toast('保存成功，数据已更新（总部修改免审批）');
@@ -1221,10 +1226,11 @@ function nowStr() {
 }
 
 // ===== 发起展位调整申请 =====
-let applyCode = null, applyUploaded = false;
+// ===== 发起展位调整申请 =====
+let applyCode = null, applyPlan = [];
 function openApply(code) {
   const s = getStore(code);
-  applyCode = code; applyUploaded = false;
+  applyCode = code; applyPlan = [];
   document.getElementById('a-store').value = `${s.code} ${s.name}`;
   document.getElementById('a-area').value = s.area;
   document.getElementById('a-total').value = s.total;
@@ -1234,18 +1240,23 @@ function openApply(code) {
   document.getElementById('a-booth-empty').style.display = s.drawing ? 'none' : '';
   if (s.drawing) document.getElementById('a-booth-name').textContent = `${s.code}-展位图-终版.pdf`;
   document.getElementById('a-desc').value = '';
-  document.getElementById('a-file').style.display = 'none';
+  renderFiles('a-file-list', applyPlan, { title:'拟修改方案图纸预览', del:'delApplyPlan', readonly:false, empty:false });
   openModal('modal-apply');
 }
 function fakeUploadApply() {
-  applyUploaded = true;
-  document.getElementById('a-file').style.display = '';
-  toast('拟修改方案图纸上传成功（demo 模拟）');
+  addFiles(applyPlan, '拟改方案图-手绘', 'jpg');
+  renderFiles('a-file-list', applyPlan, { title:'拟修改方案图纸预览', del:'delApplyPlan', readonly:false, empty:false });
+  toast('已添加 2 个文件（demo 模拟，支持多选上传）');
+}
+function delApplyPlan(i) {
+  applyPlan.splice(i, 1);
+  renderFiles('a-file-list', applyPlan, { title:'拟修改方案图纸预览', del:'delApplyPlan', readonly:false, empty:false });
+  toast('文件已删除，可重新上传（demo 模拟）');
 }
 function submitApply() {
   const desc = document.getElementById('a-desc').value.trim();
   if (!desc) { toast('请填写需求描述', true); return; }
-  if (!applyUploaded) { toast('请上传拟修改方案图纸', true); return; }
+  if (!applyPlan.length) { toast('请上传拟修改方案图纸', true); return; }
   const s = getStore(applyCode);
   s.applying = true; s.approver = 'zhaofu';
   ensureHistory(s).unshift({ time: nowStr(), who: 'liyan66', lines: ['- 发起展位调整申请，进入审批流'] });
@@ -1350,7 +1361,7 @@ function reviewAction(ok) {
 }
 
 // ===== 设计出图节点 =====
-let designUploaded = false;
+let designFinal = [];
 function renderDesign() {
   renderDesc('design-desc');
   document.getElementById('design-reason').textContent = orderData.reason;
@@ -1360,22 +1371,27 @@ function renderDesign() {
   document.getElementById('d-total').value = '14';
   document.getElementById('d-mi').value = '8';
   document.getElementById('d-peng').value = '6';
-  designUploaded = false;
-  document.getElementById('d-file').style.display = 'none';
+  designFinal = [];
+  renderFiles('d-file-list', designFinal, { title:'展位图纸终版预览', del:'delDesignFinal', readonly:false, empty:false });
   renderFlow('design-flow', 2);
   renderOps('design-ops', orderData.ops.slice(0, 2));
 }
 function fakeUploadFinal() {
-  designUploaded = true;
-  document.getElementById('d-file').style.display = '';
-  toast('展位图纸终版上传成功（demo 模拟）');
+  addFiles(designFinal, 'CB15023-展位图-终版图', 'pdf');
+  renderFiles('d-file-list', designFinal, { title:'展位图纸终版预览', del:'delDesignFinal', readonly:false, empty:false });
+  toast('已添加 2 个文件（demo 模拟，支持多选上传）');
+}
+function delDesignFinal(i) {
+  designFinal.splice(i, 1);
+  renderFiles('d-file-list', designFinal, { title:'展位图纸终版预览', del:'delDesignFinal', readonly:false, empty:false });
+  toast('文件已删除，可重新上传（demo 模拟）');
 }
 function designAction(ok) {
   if (ok) {
     const fields = ['d-area','d-total','d-mi','d-peng'];
     const empty = fields.some(id => !document.getElementById(id).value.trim());
     if (empty) { toast('请填写展厅面积、总展位数、小米展位数、澎程展位数', true); return; }
-    if (!designUploaded) { toast('必须上传展位图纸终版', true); return; }
+    if (!designFinal.length) { toast('必须上传展位图纸终版', true); return; }
     toast('已同意并确认出图，流转至终审节点（网发渠道发展 → 网发总经理）');
   } else {
     const opinion = prompt('驳回：审批意见必填（出图填写部分可不填）');
