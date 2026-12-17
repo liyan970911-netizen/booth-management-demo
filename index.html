@@ -674,7 +674,7 @@ th.num { text-align: right; }
           <div class="drawing" style="height:170px;font-size:12px;cursor:pointer;" onclick="openPreview('CB15023-展位图-终版图.pdf','展位图纸终版预览')">CB15023-展位图-终版图.pdf</div>
         </div>
       </div>
-      <div class="hint" style="margin-top:14px;">同意后：设计填写的展厅面积、小米展位数、澎程展位数、总展位数（自动求和）、展位图纸终版 更新到数字门店系统</div>
+      <div class="hint" style="margin-top:14px;">同意后：设计填写的展厅面积、小米展位数、澎程展位数、总展位数、展位图纸终版 更新到数字门店系统</div>
 
       <div class="sec-bar"><div class="sb-title">流程进度</div><div class="sb-tip">审批单如有疑问，请联系流程管理员协助处理</div></div>
       <div class="flow-h" id="final-flow"></div>
@@ -1396,7 +1396,7 @@ function submitApply() {
     { f:'展厅面积（设计使用面积）', o:`${s.area}㎡`, n:`${s.area}㎡` },
     { f:'小米展位数', o:String(s.mi), n:String(mi) },
     { f:'澎程展位数', o:String(s.peng), n:String(peng) },
-    { f:'总展位数（自动求和）', o:String(s.mi + s.peng), n:String(total) },
+    { f:'总展位数', o:String(s.mi + s.peng), n:String(total) },
   ];
   orderData.ops = [{ who:'liyan66', node:'发起节点', time, act:'提交审批', cls:'op-green', opinion:desc }];
   const docTitle = `${s.code}${s.name}-展位变更审批`;
@@ -1428,7 +1428,7 @@ const orderData = {
     { f:'展厅面积（设计使用面积）', o:'405㎡', n:'420㎡' },
     { f:'小米展位数', o:'8', n:'8' },
     { f:'澎程展位数', o:'4', n:'6' },
-    { f:'总展位数（自动求和）', o:'12', n:'14' },
+    { f:'总展位数', o:'12', n:'14' },
   ],
   designValues: [
     { f:'展厅面积（设计使用面积）', v:'420㎡' },
@@ -1562,8 +1562,9 @@ function renderFinal() {
   document.getElementById('final-reason').textContent = orderData.reason;
   renderChanges('final-changes', orderData.changes);
   document.getElementById('final-design-values').innerHTML = orderData.designValues.map(d => {
-    // 仅设计确认值与申请人填写值（拟修改值）有差异时才绿色展示
-    const applied = (orderData.changes.find(c => c.f === d.f) || {}).n;
+    // 仅设计确认值与申请人填写值（拟修改值）有差异时才绿色展示；字段名按基名匹配（忽略后缀）
+    const base = s => s.replace(/（.*?）/g, '');
+    const applied = (orderData.changes.find(c => base(c.f) === base(d.f)) || {}).n;
     const diff = applied !== undefined && String(applied) !== String(d.v);
     return `<div class="change-row${diff ? '' : ' same'}"><span class="cf">${d.f}</span>
     <span class="cv-new">设计确认值：${d.v}</span></div>`;
@@ -1599,7 +1600,7 @@ function finalAction(ok) {
     target.applying = false; target.approver = null; delete target.applyMeta;
     pendingApply = null;
     renderAll();
-    toast('已同意：设计填写的展位面积、小米展位数、澎程展位数、总展位数（自动求和）、展位图纸终版已更新到数字门店系统');
+    toast('已同意：设计填写的展位面积、小米展位数、澎程展位数、总展位数、展位图纸终版已更新到数字门店系统');
   } else {
     const opinion = prompt('驳回：审批建议必填');
     if (!opinion || !opinion.trim()) { toast('驳回需填写审批建议', true); return; }
