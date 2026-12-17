@@ -871,7 +871,17 @@ th.num { text-align: right; }
 <script>
 // ===== 模拟数据 =====
 const stores = [
-  { code:'X136009', name:'小米汽车陕西省西安市华阳城市展厅', company:'陕西分公司', type:'融合店', status:'营业中', area:186, total:6, mi:4, peng:2, drawing:true, applying:true, approver:'zhaofu', fullDrawing:true },
+  { code:'X136009', name:'小米汽车陕西省西安市华阳城市展厅', company:'陕西分公司', type:'融合店', status:'营业中', area:186, total:6, mi:4, peng:2, drawing:true, applying:true, approver:'zhaofu', fullDrawing:true, history: [
+    { time:'2026-12-15 16:23:23', who:'liyan66', lines:[
+      '- 由「liyan66」「2026-12-12 13:23:23」发起的调整审批，于「2026-12-15 16:23:23」审批完成',
+      '- 小米展位数：由 【3】 更改为 【4】',
+      '- 澎程展位数：由 【1】 更改为 【2】',
+      '- 总展位数：由 【4】 更改为 【6】',
+      '- 展位图纸：由 【X136009-展位图-V3.pdf】 更改为 【X136009-展位图-终版.pdf】',
+    ] },
+    { time:'2026-12-08 14:32:10', who:'wanglei3', lines:['- 展位图纸：由 【展位图-V2.pdf】 更改为 【展位图-V3.pdf】'] },
+    { time:'2026-06-12 09:00:41', who:'zhanggong2', lines:['- 新建展位信息 【X136009】'] },
+  ] },
   { code:'CB13812', name:'小米汽车北京亦庄交付中心', company:'北京分公司', type:'交付中心', status:'营业中', area:420, total:12, mi:8, peng:4, drawing:true, fullDrawing:true },
   { code:'X210455', name:'小米汽车上海浦东世纪汇融合店', company:'上海分公司', type:'融合店-K', status:'在建中', area:152, total:5, mi:3, peng:2, drawing:false, fullDrawing:false },
   { code:'CB09231', name:'小米汽车广东广州增城万达2S', company:'广东分公司', type:'2S店', status:'暂停营业', area:310, total:9, mi:6, peng:3, drawing:true, fullDrawing:true },
