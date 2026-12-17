@@ -497,9 +497,9 @@ th.num { text-align: right; }
             <th>门店类型</th>
             <th>门店状态</th>
             <th class="num">展厅面积(㎡)</th>
-            <th class="num">总展位数</th>
             <th class="num">小米</th>
             <th class="num">澎程</th>
+            <th class="num">总展位数<span class="th-tip" data-tip="总展位数 = 小米展位数 + 澎程展位数，自动求和"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.5"/><path d="M6.4 6.2a1.6 1.6 0 113.1.7c-.5.7-1.5.8-1.5 1.9M8 11.6v.2" stroke-linecap="round"/></svg></span></th>
             <th>上传进度<span class="th-tip" data-tip="上传进度只记录【展位图纸】进度，不包含【项目全套图纸】进度"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.5"/><path d="M6.4 6.2a1.6 1.6 0 113.1.7c-.5.7-1.5.8-1.5 1.9M8 11.6v.2" stroke-linecap="round"/></svg></span></th>
             <th>展位图纸</th>
             <th>项目全套图纸</th>
@@ -601,16 +601,16 @@ th.num { text-align: right; }
           <input type="text" id="d-area" style="width:100%;">
         </div>
         <div class="field">
-          <label class="req">总展位数</label>
-          <input type="text" id="d-total" style="width:100%;">
-        </div>
-        <div class="field">
           <label class="req">小米展位数</label>
-          <input type="text" id="d-mi" style="width:100%;">
+          <input type="text" id="d-mi" style="width:100%;" oninput="autoSumDesign()">
         </div>
         <div class="field">
           <label class="req">澎程展位数</label>
-          <input type="text" id="d-peng" style="width:100%;">
+          <input type="text" id="d-peng" style="width:100%;" oninput="autoSumDesign()">
+        </div>
+        <div class="field">
+          <label class="req">总展位数（自动求和）</label>
+          <input type="text" id="d-total" style="width:100%;" readonly>
         </div>
       </div>
       <div class="field">
@@ -674,7 +674,7 @@ th.num { text-align: right; }
           <div class="drawing" style="height:170px;font-size:12px;cursor:pointer;" onclick="openPreview('CB15023-展位图-终版图.pdf','展位图纸终版预览')">CB15023-展位图-终版图.pdf</div>
         </div>
       </div>
-      <div class="hint" style="margin-top:14px;">同意后：设计填写的展厅面积、总展位数、小米展位数、澎程展位数、展位图纸终版 更新到数字门店系统</div>
+      <div class="hint" style="margin-top:14px;">同意后：设计填写的展厅面积、小米展位数、澎程展位数、总展位数（自动求和）、展位图纸终版 更新到数字门店系统</div>
 
       <div class="sec-bar"><div class="sb-title">流程进度</div><div class="sb-tip">审批单如有疑问，请联系流程管理员协助处理</div></div>
       <div class="flow-h" id="final-flow"></div>
@@ -703,19 +703,19 @@ th.num { text-align: right; }
           <input type="text" id="e-area" style="width:100%;">
         </div>
         <div class="field">
-          <label class="req" id="lb-total">总展位数</label>
-          <input type="text" id="e-total" style="width:100%;">
-        </div>
-        <div class="field">
           <label class="req" id="lb-mi">小米展位数</label>
-          <input type="text" id="e-mi" style="width:100%;">
+          <input type="text" id="e-mi" style="width:100%;" oninput="autoSumEdit()">
         </div>
         <div class="field">
           <label class="req" id="lb-peng">澎程展位数</label>
-          <input type="text" id="e-peng" style="width:100%;">
+          <input type="text" id="e-peng" style="width:100%;" oninput="autoSumEdit()">
+        </div>
+        <div class="field">
+          <label class="req" id="lb-total">总展位数（自动求和）</label>
+          <input type="text" id="e-total" style="width:100%;" readonly>
         </div>
       </div>
-      <div class="hint" style="margin:-8px 0 18px;" id="edit-check-hint">校验：总展位数 ≥ 小米展位数 + 澎程展位数；展位数变更时必须同步上传新图纸</div>
+      <div class="hint" style="margin:-8px 0 18px;" id="edit-check-hint">总展位数 = 小米展位数 + 澎程展位数，自动求和不可编辑；展位数变更时必须同步上传新图纸</div>
 
       <div class="field" style="margin-bottom:16px;">
         <label class="req" id="lb-booth">展位图纸（PDF / JPEG / PNG，支持上传多个文件，单个文件最大 50M）</label>
@@ -784,16 +784,16 @@ th.num { text-align: right; }
           <input type="text" id="a-area" style="width:100%;" readonly>
         </div>
         <div class="field">
-          <label>原总展位数</label>
-          <input type="text" id="a-total-orig" style="width:100%;" readonly>
-        </div>
-        <div class="field">
           <label>原小米展位数</label>
           <input type="text" id="a-mi-orig" style="width:100%;" readonly>
         </div>
         <div class="field">
           <label>原澎程展位数</label>
           <input type="text" id="a-peng-orig" style="width:100%;" readonly>
+        </div>
+        <div class="field">
+          <label>原总展位数（自动求和）</label>
+          <input type="text" id="a-total-orig" style="width:100%;" readonly>
         </div>
       </div>
       <div class="form-row">
@@ -816,19 +816,19 @@ th.num { text-align: right; }
       <div class="sub-title">拟修改信息（不支持调整面积，支持调整展位数）</div>
       <div class="form-row">
         <div class="field">
-          <label class="req">总展位数（拟修改）</label>
-          <input type="text" id="a-total" style="width:100%;">
-        </div>
-        <div class="field">
           <label class="req">小米展位数（拟修改）</label>
-          <input type="text" id="a-mi" style="width:100%;">
+          <input type="text" id="a-mi" style="width:100%;" oninput="autoSumApply()">
         </div>
         <div class="field">
           <label class="req">澎程展位数（拟修改）</label>
-          <input type="text" id="a-peng" style="width:100%;">
+          <input type="text" id="a-peng" style="width:100%;" oninput="autoSumApply()">
+        </div>
+        <div class="field">
+          <label class="req">总展位数（拟修改 · 自动求和）</label>
+          <input type="text" id="a-total" style="width:100%;" readonly>
         </div>
       </div>
-      <div class="hint" style="margin:-8px 0 18px;">展位数带出原值作为参考，可填写拟变更值（可不变更）；分公司申请调整不支持调整面积。校验：总展位数 ≥ 小米展位数 + 澎程展位数</div>
+      <div class="hint" style="margin:-8px 0 18px;">展位数带出原值作为参考，可填写拟变更值（可不变更）；总展位数 = 小米展位数 + 澎程展位数，自动求和不可编辑；分公司申请调整不支持调整面积</div>
       <div class="field" style="margin-bottom:16px;">
         <label class="req">展位图纸（拟修改）（PDF / JPEG / PNG，支持上传多个文件，单个文件最大 50M）</label>
         <div class="file-list" id="a-file-list"></div>
@@ -1034,7 +1034,7 @@ function renderStats() {
   const n = filtered.length;
   // 展位数相关统计：仅统计「已上传」展位图纸的门店；覆盖率统计口径为全部门店（含未上传）
   const up = filtered.filter(s => s.drawing);
-  const total = up.reduce((a,s) => a + s.total, 0);
+  const total = up.reduce((a,s) => a + s.mi + s.peng, 0); // 总展位数 = 小米 + 澎程，自动求和
   const mi = up.reduce((a,s) => a + s.mi, 0);
   const peng = up.reduce((a,s) => a + s.peng, 0);
   const hasDrawing = up.length;
@@ -1084,9 +1084,9 @@ function renderTable() {
       <td>${s.type}</td>
       <td><span class="tag ${STATUS_TAG[s.status]}">${s.status}</span></td>
       <td class="num">${s.area}</td>
-      <td class="num">${s.total}</td>
       <td class="num">${s.mi}</td>
       <td class="num">${s.peng}</td>
+      <td class="num">${s.mi + s.peng}</td>
       <td style="white-space:nowrap;">${drawingTag}</td>
       <td>${fileCell}</td>
       <td>${fullCell}</td>
@@ -1209,6 +1209,23 @@ function addFiles(files, prefix, ext) {
 }
 
 // ===== 编辑弹窗（汽车网发 / 项目设计师） =====
+// ===== 总展位数自动求和（小米 + 澎程）=====
+function autoSumEdit() {
+  const mi = Number(document.getElementById('e-mi').value) || 0;
+  const peng = Number(document.getElementById('e-peng').value) || 0;
+  document.getElementById('e-total').value = mi + peng;
+}
+function autoSumApply() {
+  const mi = Number(document.getElementById('a-mi').value) || 0;
+  const peng = Number(document.getElementById('a-peng').value) || 0;
+  document.getElementById('a-total').value = mi + peng;
+}
+function autoSumDesign() {
+  const mi = Number(document.getElementById('d-mi').value) || 0;
+  const peng = Number(document.getElementById('d-peng').value) || 0;
+  document.getElementById('d-total').value = mi + peng;
+}
+
 let editCode = null, editBooth = [], editFull = [], editBoothOrig = '', editFullOrig = '';
 function openEdit(code) {
   const s = getStore(code);
@@ -1221,10 +1238,11 @@ function openEdit(code) {
     ? `编辑项目全套图纸 · ${s.code} ${s.name}`
     : `编辑展位信息 · ${s.code} ${s.name}`;
   document.getElementById('e-area').value = s.area;
-  document.getElementById('e-total').value = s.total;
   document.getElementById('e-mi').value = s.mi;
   document.getElementById('e-peng').value = s.peng;
-  ['e-area','e-total','e-mi','e-peng'].forEach(id => document.getElementById(id).readOnly = isDesigner);
+  document.getElementById('e-total').value = s.mi + s.peng; // 自动求和，不可编辑
+  ['e-area','e-mi','e-peng'].forEach(id => document.getElementById(id).readOnly = isDesigner);
+  document.getElementById('e-total').readOnly = true;
   ['lb-area','lb-total','lb-mi','lb-peng','lb-booth'].forEach(id =>
     document.getElementById(id).classList.toggle('no-req', isDesigner));
   document.getElementById('edit-check-hint').style.display = isDesigner ? 'none' : '';
@@ -1274,14 +1292,11 @@ function saveEdit() {
     return;
   }
   const area = Number(document.getElementById('e-area').value);
-  const total = Number(document.getElementById('e-total').value);
   const mi = Number(document.getElementById('e-mi').value);
   const peng = Number(document.getElementById('e-peng').value);
-  if (![area,total,mi,peng].every(v => Number.isFinite(v) && v >= 0)) {
+  const total = mi + peng; // 总展位数 = 小米 + 澎程，自动求和
+  if (![area,mi,peng].every(v => Number.isFinite(v) && v >= 0)) {
     toast('请输入有效的数字', true); return;
-  }
-  if (total < mi + peng) {
-    toast('校验失败：总展位数需 ≥ 小米展位数 + 澎程展位数', true); return;
   }
   const totalChanged = total !== s.total || mi !== s.mi || peng !== s.peng;
   if (totalChanged && !s.drawing && !editBooth.length) {
@@ -1289,7 +1304,7 @@ function saveEdit() {
   }
   const lines = [];
   if (area !== s.area) lines.push(`- 展厅面积：由 【${s.area}㎡】 更改为 【${area}㎡】`);
-  if (total !== s.total) lines.push(`- 总展位数：由 【${s.total}】 更改为 【${total}】`);
+  if (total !== s.total) lines.push(`- 总展位数（自动求和）：由 【${s.total}】 更改为 【${total}】`);
   if (mi !== s.mi) lines.push(`- 小米展位数：由 【${s.mi}】 更改为 【${mi}】`);
   if (peng !== s.peng) lines.push(`- 澎程展位数：由 【${s.peng}】 更改为 【${peng}】`);
   const nowBooth = editBooth.join('、');
@@ -1316,9 +1331,9 @@ function openApply(code) {
   document.getElementById('a-store').value = `${s.name}（${s.code}）`;
   document.getElementById('a-type').value = s.type;
   document.getElementById('a-area').value = `${s.area}㎡`;
-  document.getElementById('a-total-orig').value = s.total;
   document.getElementById('a-mi-orig').value = s.mi;
   document.getElementById('a-peng-orig').value = s.peng;
+  document.getElementById('a-total-orig').value = s.mi + s.peng; // 自动求和
   // 原展位图纸（不支持调整）
   document.getElementById('a-booth-file').style.display = s.drawing ? '' : 'none';
   document.getElementById('a-booth-empty').style.display = s.drawing ? 'none' : '';
@@ -1328,9 +1343,9 @@ function openApply(code) {
   document.getElementById('a-full-empty').style.display = s.fullDrawing ? 'none' : '';
   if (s.fullDrawing) document.getElementById('a-full-name').textContent = `${s.code}-全套图纸.pdf`;
   // 拟修改展位数（带出原值参考，可修改）
-  document.getElementById('a-total').value = s.total;
   document.getElementById('a-mi').value = s.mi;
   document.getElementById('a-peng').value = s.peng;
+  document.getElementById('a-total').value = s.mi + s.peng; // 自动求和，不可编辑
   document.getElementById('a-desc').value = '';
   renderFiles('a-file-list', applyPlan, { title:'拟修改方案图纸预览', del:'delApplyPlan', readonly:false, empty:false });
   openModal('modal-apply');
@@ -1348,19 +1363,16 @@ function delApplyPlan(i) {
 function submitApply() {
   const desc = document.getElementById('a-desc').value.trim();
   if (!desc) { toast('请填写申请理由', true); return; }
-  const total = Number(document.getElementById('a-total').value);
   const mi = Number(document.getElementById('a-mi').value);
   const peng = Number(document.getElementById('a-peng').value);
-  if (![total,mi,peng].every(v => Number.isFinite(v) && v >= 0)) {
+  const total = mi + peng; // 总展位数 = 小米 + 澎程，自动求和
+  if (![mi,peng].every(v => Number.isFinite(v) && v >= 0)) {
     toast('请输入有效的展位数', true); return;
-  }
-  if (total < mi + peng) {
-    toast('校验失败：总展位数需 ≥ 小米展位数 + 澎程展位数', true); return;
   }
   if (!applyPlan.length) { toast('请上传展位图纸（拟修改）', true); return; }
   const s = getStore(applyCode);
   const lines = ['- 发起展位调整申请，进入审批流（不支持调整面积，支持调整展位数）'];
-  if (total !== s.total) lines.push(`- 总展位数（拟修改）：由 【${s.total}】 更改为 【${total}】`);
+  if (total !== s.total) lines.push(`- 总展位数（自动求和）：由 【${s.total}】 更改为 【${total}】`);
   if (mi !== s.mi) lines.push(`- 小米展位数（拟修改）：由 【${s.mi}】 更改为 【${mi}】`);
   if (peng !== s.peng) lines.push(`- 澎程展位数（拟修改）：由 【${s.peng}】 更改为 【${peng}】`);
   lines.push(`- 展位图纸（拟修改）：由 【${s.drawing ? s.code + '-展位图-终版.pdf' : '缺失'}】 更改为 【${applyPlan.join('、')}】`);
@@ -1390,15 +1402,15 @@ const orderData = {
   reason: '展厅改造：交付区展车位由 12 个调整为 14 个，小米展位 8 个、澎程展位 6 个，展厅面积调整为 420㎡（设计使用面积）。方案已与区域沟通，拟改方案图见右图。',
   changes: [
     { f:'展厅面积（设计使用面积）', o:'405㎡', n:'420㎡' },
-    { f:'总展位数', o:'12', n:'14' },
     { f:'小米展位数', o:'8', n:'8' },
     { f:'澎程展位数', o:'4', n:'6' },
+    { f:'总展位数（自动求和）', o:'12', n:'14' },
   ],
   designValues: [
     { f:'展厅面积（设计使用面积）', v:'420㎡' },
-    { f:'总展位数', v:'14' },
     { f:'小米展位数', v:'8' },
     { f:'澎程展位数', v:'6' },
+    { f:'总展位数（自动求和）', v:'14' },
   ],
   flowChain: [
     { name:'发起节点', who:'王磊' },
@@ -1476,9 +1488,9 @@ function renderDesign() {
   renderChanges('design-changes', orderData.changes);
   // 出图填写默认带出申请拟变更值
   document.getElementById('d-area').value = '420';
-  document.getElementById('d-total').value = '14';
   document.getElementById('d-mi').value = '8';
   document.getElementById('d-peng').value = '6';
+  document.getElementById('d-total').value = '14'; // 自动求和（小米 8 + 澎程 6）
   designFinal = [];
   renderFiles('d-file-list', designFinal, { title:'展位图纸终版预览', del:'delDesignFinal', readonly:false, empty:false });
   renderFlow('design-flow', 2);
@@ -1496,9 +1508,9 @@ function delDesignFinal(i) {
 }
 function designAction(ok) {
   if (ok) {
-    const fields = ['d-area','d-total','d-mi','d-peng'];
+    const fields = ['d-area','d-mi','d-peng'];
     const empty = fields.some(id => !document.getElementById(id).value.trim());
-    if (empty) { toast('请填写展厅面积、总展位数、小米展位数、澎程展位数', true); return; }
+    if (empty) { toast('请填写展厅面积、小米展位数、澎程展位数（总展位数自动求和）', true); return; }
     if (!designFinal.length) { toast('必须上传展位图纸终版', true); return; }
     toast('已同意并确认出图，流转至终审节点（网发渠道发展 → 网发总经理）');
   } else {
@@ -1521,7 +1533,7 @@ function renderFinal() {
 }
 function finalAction(ok) {
   if (ok) {
-    toast('已同意：设计填写的展位面积、总展位数、小米展位数、澎程展位数、展位图纸终版已更新到数字门店系统');
+    toast('已同意：设计填写的展位面积、小米展位数、澎程展位数、总展位数（自动求和）、展位图纸终版已更新到数字门店系统');
   } else {
     const opinion = prompt('驳回：审批建议必填');
     if (!opinion || !opinion.trim()) { toast('驳回需填写审批建议', true); return; }
