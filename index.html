@@ -1551,9 +1551,13 @@ function renderFinal() {
   renderDesc('final-desc');
   document.getElementById('final-reason').textContent = orderData.reason;
   renderChanges('final-changes', orderData.changes);
-  document.getElementById('final-design-values').innerHTML = orderData.designValues.map(d => `
-    <div class="change-row"><span class="cf">${d.f}</span>
-    <span class="cv-new">设计确认值：${d.v}</span></div>`).join('');
+  document.getElementById('final-design-values').innerHTML = orderData.designValues.map(d => {
+    // 仅设计确认值与申请人填写值（拟修改值）有差异时才绿色展示
+    const applied = (orderData.changes.find(c => c.f === d.f) || {}).n;
+    const diff = applied !== undefined && String(applied) !== String(d.v);
+    return `<div class="change-row${diff ? '' : ' same'}"><span class="cf">${d.f}</span>
+    <span class="cv-new">设计确认值：${d.v}</span></div>`;
+  }).join('');
   renderFlow('final-flow', 3);
   renderOps('final-ops', orderData.ops);
 }
