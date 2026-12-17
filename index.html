@@ -1304,7 +1304,7 @@ function saveEdit() {
   }
   const lines = [];
   if (area !== s.area) lines.push(`- 展厅面积：由 【${s.area}㎡】 更改为 【${area}㎡】`);
-  if (total !== s.total) lines.push(`- 总展位数（自动求和）：由 【${s.total}】 更改为 【${total}】`);
+  if (total !== s.total) lines.push(`- 总展位数：由 【${s.total}】 更改为 【${total}】`);
   if (mi !== s.mi) lines.push(`- 小米展位数：由 【${s.mi}】 更改为 【${mi}】`);
   if (peng !== s.peng) lines.push(`- 澎程展位数：由 【${s.peng}】 更改为 【${peng}】`);
   const nowBooth = editBooth.join('、');
@@ -1324,7 +1324,7 @@ function nowStr() {
 
 // ===== 发起展位调整申请 =====
 // ===== 发起展位调整申请 =====
-let applyCode = null, applyPlan = [];
+let applyCode = null, applyPlan = [], pendingApply = null;
 function openApply(code) {
   const s = getStore(code);
   applyCode = code; applyPlan = [];
@@ -1371,13 +1371,27 @@ function submitApply() {
   }
   if (!applyPlan.length) { toast('请上传展位图纸（拟修改）', true); return; }
   const s = getStore(applyCode);
-  const lines = ['- 发起展位调整申请，进入审批流（不支持调整面积，支持调整展位数）'];
-  if (total !== s.total) lines.push(`- 总展位数（自动求和）：由 【${s.total}】 更改为 【${total}】`);
-  if (mi !== s.mi) lines.push(`- 小米展位数（拟修改）：由 【${s.mi}】 更改为 【${mi}】`);
-  if (peng !== s.peng) lines.push(`- 澎程展位数（拟修改）：由 【${s.peng}】 更改为 【${peng}】`);
-  lines.push(`- 展位图纸（拟修改）：由 【${s.drawing ? s.code + '-展位图-终版.pdf' : '缺失'}】 更改为 【${applyPlan.join('、')}】`);
+  const time = nowStr();
+  // 记录规则：发起时只记录「发起申请」事件，字段变更（由…改为…）只在审批完成后才记录
   s.applying = true; s.approver = 'zhaofu';
-  ensureHistory(s).unshift({ time: nowStr(), who: 'liyan66', lines });
+  s.applyMeta = { who:'liyan66', time, orig:{ area:s.area, mi:s.mi, peng:s.peng, total:s.mi + s.peng }, prop:{ mi, peng, total } };
+  pendingApply = { code: s.code };
+  // 同步审批单据（demo 连贯：申请内容带到审批流展示）
+  orderData.store = `${s.name}（${s.code}）`;
+  orderData.type = s.type;
+  orderData.applicant = 'liyan66（liyan66）';
+  orderData.time = time;
+  orderData.reason = desc;
+  orderData.changes = [
+    { f:'展厅面积（设计使用面积）', o:`${s.area}㎡`, n:`${s.area}㎡` },
+    { f:'小米展位数', o:String(s.mi), n:String(mi) },
+    { f:'澎程展位数', o:String(s.peng), n:String(peng) },
+    { f:'总展位数（自动求和）', o:String(s.mi + s.peng), n:String(total) },
+  ];
+  orderData.ops = [{ who:'liyan66', node:'发起节点', time, act:'提交审批', cls:'op-green', opinion:desc }];
+  const docTitle = `${s.code}${s.name}-展位变更审批`;
+  ['review-title','design-title','final-title'].forEach(id => document.getElementById(id).textContent = docTitle);
+  ensureHistory(s).unshift({ time, who: 'liyan66', lines: ['- 发起展位调整申请，进入审批流（不支持调整面积，支持调整展位数）'] });
   closeModal('modal-apply'); renderAll();
   toast('申请已提交，进入审批流，可前往小米审批查看进度');
 }
@@ -1477,6 +1491,7 @@ function reviewAction(ok) {
       ...orderData.ops.slice(0,1),
       { who:'zhaofu', node:'初审节点', time: nowStr(), act:'同意', cls:'op-green', opinion:'同意，推送设计出图' }
     ]);
+    orderData.ops.push({ who:'zhaofu', node:'初审节点', time: nowStr(), act:'同意', cls:'op-green', opinion:'同意，推送设计出图' });
   }
 }
 
@@ -1486,18 +1501,21 @@ function renderDesign() {
   renderDesc('design-desc');
   document.getElementById('design-reason').textContent = orderData.reason;
   renderChanges('design-changes', orderData.changes);
-  // 出图填写默认带出申请拟变更值
-  document.getElementById('d-area').value = '420';
-  document.getElementById('d-mi').value = '8';
-  document.getElementById('d-peng').value = '6';
-  document.getElementById('d-total').value = '14'; // 自动求和（小米 8 + 澎程 6）
+  // 出图填写默认带出申请拟变更值（无待审批申请时用 demo 示例值）
+  const dt = (pendingApply && getStore(pendingApply.code)) || getStore('CB15023');
+  const dm = dt.applyMeta;
+  document.getElementById('d-area').value = dm ? dm.orig.area : '420';
+  document.getElementById('d-mi').value = dm ? dm.prop.mi : '8';
+  document.getElementById('d-peng').value = dm ? dm.prop.peng : '6';
+  autoSumDesign(); // 总展位数 = 小米 + 澎程，自动求和
   designFinal = [];
   renderFiles('d-file-list', designFinal, { title:'展位图纸终版预览', del:'delDesignFinal', readonly:false, empty:false });
   renderFlow('design-flow', 2);
   renderOps('design-ops', orderData.ops.slice(0, 2));
 }
 function fakeUploadFinal() {
-  addFiles(designFinal, 'CB15023-展位图-终版图', 'pdf');
+  const t = (pendingApply && getStore(pendingApply.code)) || getStore('CB15023');
+  addFiles(designFinal, `${t.code}-展位图-终版图`, 'pdf');
   renderFiles('d-file-list', designFinal, { title:'展位图纸终版预览', del:'delDesignFinal', readonly:false, empty:false });
   toast('已添加 2 个文件（demo 模拟，支持多选上传）');
 }
@@ -1512,6 +1530,14 @@ function designAction(ok) {
     const empty = fields.some(id => !document.getElementById(id).value.trim());
     if (empty) { toast('请填写展厅面积、小米展位数、澎程展位数（总展位数自动求和）', true); return; }
     if (!designFinal.length) { toast('必须上传展位图纸终版', true); return; }
+    orderData.designValues = [
+      { f:'展厅面积（设计使用面积）', v:`${document.getElementById('d-area').value}㎡` },
+      { f:'小米展位数', v:document.getElementById('d-mi').value },
+      { f:'澎程展位数', v:document.getElementById('d-peng').value },
+      { f:'总展位数（自动求和）', v:document.getElementById('d-total').value },
+    ];
+    orderData.ops.push({ who:'zhanggong2', node:'设计出图节点', time: nowStr(), act:'同意', cls:'op-blue', opinion:'终版图已回贴' });
+    renderOps('design-ops', orderData.ops);
     toast('已同意并确认出图，流转至终审节点（网发渠道发展 → 网发总经理）');
   } else {
     const opinion = prompt('驳回：审批意见必填（出图填写部分可不填）');
@@ -1533,6 +1559,32 @@ function renderFinal() {
 }
 function finalAction(ok) {
   if (ok) {
+    // ===== 审批完成：记录「通过审批完成的变更」并更新数字门店 =====
+    const dArea = Number(document.getElementById('d-area').value) || 0;
+    const dMi = Number(document.getElementById('d-mi').value) || 0;
+    const dPeng = Number(document.getElementById('d-peng').value) || 0;
+    const dTotal = dMi + dPeng; // 总展位数 = 小米 + 澎程，自动求和
+    const target = (pendingApply && getStore(pendingApply.code)) || getStore('CB15023');
+    const meta = target.applyMeta;
+    const orig = meta ? meta.orig : { area: target.area, mi: target.mi, peng: target.peng, total: target.mi + target.peng };
+    const who = meta ? meta.who : 'wanglei3';
+    const initTime = meta ? meta.time : orderData.time;
+    const lines = [`- 由「${who}」「${initTime}」发起的调整审批，于「${nowStr()}」审批完成`];
+    if (orig.area !== dArea) lines.push(`- 展厅面积：由 【${orig.area}㎡】 更改为 【${dArea}㎡】`);
+    if (orig.mi !== dMi) lines.push(`- 小米展位数：由 【${orig.mi}】 更改为 【${dMi}】`);
+    if (orig.peng !== dPeng) lines.push(`- 澎程展位数：由 【${orig.peng}】 更改为 【${dPeng}】`);
+    if (orig.total !== dTotal) lines.push(`- 总展位数：由 【${orig.total}】 更改为 【${dTotal}】`);
+    if (designFinal.length) {
+      const oldFile = target.drawing ? `${target.code}-展位图-终版.pdf` : '缺失';
+      lines.push(`- 展位图纸：由 【${oldFile}】 更改为 【${designFinal.join('、')}】`);
+    }
+    ensureHistory(target).unshift({ time: nowStr(), who, lines });
+    // 数据更新（数字门店）
+    target.area = dArea; target.mi = dMi; target.peng = dPeng; target.total = dTotal;
+    if (designFinal.length) target.drawing = true;
+    target.applying = false; target.approver = null; delete target.applyMeta;
+    pendingApply = null;
+    renderAll();
     toast('已同意：设计填写的展位面积、小米展位数、澎程展位数、总展位数（自动求和）、展位图纸终版已更新到数字门店系统');
   } else {
     const opinion = prompt('驳回：审批建议必填');
