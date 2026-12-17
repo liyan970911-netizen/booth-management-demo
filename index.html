@@ -1068,8 +1068,8 @@ function renderTable() {
   const rows = filtered.slice(start, start + PAGE_SIZE);
   document.getElementById('tbody').innerHTML = rows.map(s => {
     const statusBad = CANNOT_APPLY.includes(s.status);
-    const canApply = !statusBad && !s.applying; // 分公司可申请调整
-    const canEdit = currentRole === 'designer' ? !statusBad : canApply; // 设计师：审批中可编辑，状态不可提报不可编辑
+    const canApply = !statusBad && !s.applying && s.drawing; // 分公司可申请调整：未上传门店不支持
+    const canEdit = currentRole === 'designer' ? !statusBad : (!statusBad && !s.applying); // 设计师：审批中可编辑，状态不可提报不可编辑
     const drawingTag = s.applying
       ? `<span class="tag tag-orange">审批中</span><span class="hint" style="margin:0 0 0 6px;">${s.approver||''}</span>`
       : s.drawing
@@ -1127,7 +1127,7 @@ function gotoPage(p) {
 const OPS_TIP = {
   hq: '以下场景不支持编辑：\n① 上传进度为「审批中」\n② 门店状态不可提报（闭店中 / 已闭店 / 掉店 / 已废弃）',
   designer: '以下场景不支持编辑：\n门店状态不可提报（闭店中 / 已闭店 / 掉店 / 已废弃）\n注：上传进度「审批中」仍可编辑',
-  branch: '以下状态不可申请调整：\n① 上传进度为「审批中」\n② 门店状态为 闭店中 / 已闭店 / 掉店 / 已废弃'
+  branch: '以下状态不可申请调整：\n① 上传进度为「审批中」\n② 门店状态为 闭店中 / 已闭店 / 掉店 / 已废弃\n③ 展位图纸未上传（上传进度为「未上传」）'
 };
 function updateOpsTip() {
   const tip = document.getElementById('ops-tip');
@@ -1141,9 +1141,9 @@ function editDisabledTip(s) {
     : '上传进度为「审批中」，不可编辑';
 }
 function applyDisabledTip(s) {
-  return CANNOT_APPLY.includes(s.status)
-    ? '门店状态不可提报（闭店中/已闭店/掉店/已废弃），不可申请调整'
-    : '上传进度为「审批中」，不可申请调整';
+  if (CANNOT_APPLY.includes(s.status)) return '门店状态不可提报（闭店中/已闭店/掉店/已废弃），不可申请调整';
+  if (s.applying) return '上传进度为「审批中」，不可申请调整';
+  return '展位图纸未上传，不可申请调整';
 }
 </script>
 <script>
