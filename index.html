@@ -116,6 +116,10 @@ input[readonly]:focus { border: none; box-shadow: none; }
 .btn-link:hover { color: var(--brand-hover); text-decoration: underline; }
 .btn-link.warn { color: var(--orange); }
 .btn-link[disabled] { color: var(--text-300); text-decoration: none; cursor: not-allowed; opacity: .6; }
+.log-file { color: var(--brand); cursor: pointer; text-decoration: none; }
+.log-file:hover { text-decoration: underline; }
+.log-dl { color: var(--text-300); cursor: pointer; font-size: 12px; margin-left: 4px; }
+.log-dl:hover { color: var(--brand); text-decoration: underline; }
 .alert {
   display: flex; align-items: center; gap: 10px; padding: 11px 18px; border-radius: 8px;
   font-size: 13px; margin-bottom: 16px;
@@ -145,7 +149,7 @@ th.num { text-align: right; }
   content: attr(data-tip);
   position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%);
   background: #1f2733; color: #fff; font-size: 12px; font-weight: 400; letter-spacing: 0;
-  padding: 8px 12px; border-radius: 6px; white-space: nowrap;
+  padding: 8px 12px; border-radius: 6px; white-space: pre-line; text-align: left; max-width: 320px;
   opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 60;
   box-shadow: 0 4px 14px rgba(0,0,0,.25);
 }
@@ -448,24 +452,24 @@ th.num { text-align: right; }
     <!-- 展位概览 -->
     <div class="stats">
       <div class="stat brand">
-        <div class="label">总展位数</div>
+        <div class="label">总展位数（仅统计已上传数据）</div>
         <div class="value"><span id="s-total">0</span><small>个</small></div>
-        <div class="delta" id="s-scope">基于所选门店范围（0 家）</div>
+        <div class="delta" id="s-scope">仅统计已上传数据 · 基于所选门店范围（0 家）</div>
       </div>
       <div class="stat">
-        <div class="label">小米展位数</div>
+        <div class="label">小米展位数（仅统计已上传数据）</div>
         <div class="value"><span id="s-mi">0</span><small>个</small></div>
         <div class="delta" id="s-mi-pct">占总展位数比例 0.00%</div>
       </div>
       <div class="stat">
-        <div class="label">澎程展位数</div>
+        <div class="label">澎程展位数（仅统计已上传数据）</div>
         <div class="value"><span id="s-peng">0</span><small>个</small></div>
         <div class="delta" id="s-peng-pct">占总展位数比例 0.00%</div>
       </div>
       <div class="stat">
-        <div class="label">展位图纸覆盖率</div>
+        <div class="label">展位图纸覆盖率（统计全部门店，含未上传）</div>
         <div class="value"><span id="s-cover">0.00</span><small>%</small></div>
-        <div class="delta" id="s-missing">0 家缺失</div>
+        <div class="delta" id="s-missing">0 家缺失 · 不限已上传数据</div>
       </div>
     </div>
 
@@ -499,7 +503,7 @@ th.num { text-align: right; }
             <th>上传进度<span class="th-tip" data-tip="上传进度只记录【展位图纸】进度，不包含【项目全套图纸】进度"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.5"/><path d="M6.4 6.2a1.6 1.6 0 113.1.7c-.5.7-1.5.8-1.5 1.9M8 11.6v.2" stroke-linecap="round"/></svg></span></th>
             <th>展位图纸</th>
             <th>项目全套图纸</th>
-            <th>操作</th>
+            <th>操作<span class="th-tip" id="ops-tip" data-tip=""><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.5"/><path d="M6.4 6.2a1.6 1.6 0 113.1.7c-.5.7-1.5.8-1.5 1.9M8 11.6v.2" stroke-linecap="round"/></svg></span></th>
           </tr>
         </thead>
         <tbody id="tbody"></tbody>
@@ -612,7 +616,7 @@ th.num { text-align: right; }
       <div class="field">
         <label class="req">展位图纸终版（PDF / JPEG / PNG，支持上传多个文件，单个文件最大 50M）</label>
         <div class="file-list" id="d-file-list"></div>
-        <button type="button" class="btn btn-upload" id="d-upload" onclick="fakeUploadFinal()">＋ 上传展位图纸终版（可多选）</button><button type="button" class="btn btn-upload" id="d-upload" onclick="fakeUploadFinal()">＋ 上传展位图纸终版</button>
+        <button type="button" class="btn btn-upload" id="d-upload" onclick="fakeUploadFinal()">＋ 上传展位图纸终版（可多选）</button>
         <div class="hint">驳回时审批意见必填，出图填写部分可不填</div>
       </div>
 
@@ -716,13 +720,13 @@ th.num { text-align: right; }
       <div class="field" style="margin-bottom:16px;">
         <label class="req" id="lb-booth">展位图纸（PDF / JPEG / PNG，支持上传多个文件，单个文件最大 50M）</label>
         <div class="file-list" id="e-file-list"></div>
-        <button type="button" class="btn btn-upload" id="e-booth-upload" onclick="fakeUploadBooth()">＋ 上传文件（可多选）</button><button type="button" class="btn btn-upload" id="e-booth-upload" onclick="fakeUploadBooth()">＋ 上传文件</button>
+        <button type="button" class="btn btn-upload" id="e-booth-upload" onclick="fakeUploadBooth()">＋ 上传文件（可多选）</button>
       </div>
 
       <div class="field">
         <label id="lb-full">项目全套图纸（PDF 及源文件）</label>
         <div class="file-list" id="e-full-list"></div>
-        <button type="button" class="btn btn-upload" id="e-full-upload" style="display:none;" onclick="fakeUploadFull()">＋ 上传项目全套图纸（可多选）</button><button type="button" class="btn btn-upload" id="e-full-upload" style="display:none;" onclick="fakeUploadFull()">＋ 上传项目全套图纸</button>
+        <button type="button" class="btn btn-upload" id="e-full-upload" style="display:none;" onclick="fakeUploadFull()">＋ 上传项目全套图纸（可多选）</button>
         <div class="hint" id="e-full-hint">汽车网发角色：项目全套图纸只读展示，由项目设计师维护</div>
       </div>
     </div>
@@ -764,44 +768,76 @@ th.num { text-align: right; }
     <div class="modal-bd">
       <div class="form-row">
         <div class="field">
-          <label class="req">门店代码/名称</label>
+          <label class="req">门店名称/代码</label>
           <input type="text" id="a-store" style="width:100%;" readonly>
         </div>
+        <div class="field">
+          <label class="req">门店类型</label>
+          <input type="text" id="a-type" style="width:100%;" readonly>
+        </div>
       </div>
-      <div class="field" style="margin-bottom:16px;">
-        <label class="req">申请理由</label>
-        <textarea rows="4" id="a-desc" style="width:100%;" placeholder="请定量描述改什么、理由、方案"></textarea>
+
+      <div class="sub-title">原展位信息（带出参考 · 不支持调整）</div>
+      <div class="form-row">
+        <div class="field">
+          <label>原展厅面积（设计使用面积）</label>
+          <input type="text" id="a-area" style="width:100%;" readonly>
+        </div>
+        <div class="field">
+          <label>原总展位数</label>
+          <input type="text" id="a-total-orig" style="width:100%;" readonly>
+        </div>
+        <div class="field">
+          <label>原小米展位数</label>
+          <input type="text" id="a-mi-orig" style="width:100%;" readonly>
+        </div>
+        <div class="field">
+          <label>原澎程展位数</label>
+          <input type="text" id="a-peng-orig" style="width:100%;" readonly>
+        </div>
       </div>
       <div class="form-row">
         <div class="field">
-          <label>展厅面积（设计使用面积）</label>
-          <input type="text" id="a-area" style="width:100%;">
+          <label>原展位图纸</label>
+          <div class="file-item readonly-file" id="a-booth-file">
+            <div class="fi-info"><div class="fi-name" id="a-booth-name" onclick="openPreview(this.textContent,'展位图纸预览')">-</div></div>
+          </div>
+          <div class="hint" id="a-booth-empty" style="margin:0;display:none;">暂无文件</div>
         </div>
         <div class="field">
-          <label>总展位数</label>
+          <label>原项目全套图纸（不支持调整）</label>
+          <div class="file-item readonly-file" id="a-full-file">
+            <div class="fi-info"><div class="fi-name" id="a-full-name" onclick="openPreview(this.textContent,'项目全套图纸预览')">-</div></div>
+          </div>
+          <div class="hint" id="a-full-empty" style="margin:0;display:none;">暂无文件</div>
+        </div>
+      </div>
+
+      <div class="sub-title">拟修改信息（不支持调整面积，支持调整展位数）</div>
+      <div class="form-row">
+        <div class="field">
+          <label class="req">总展位数（拟修改）</label>
           <input type="text" id="a-total" style="width:100%;">
         </div>
         <div class="field">
-          <label>小米展位数</label>
+          <label class="req">小米展位数（拟修改）</label>
           <input type="text" id="a-mi" style="width:100%;">
         </div>
         <div class="field">
-          <label>澎程展位数</label>
+          <label class="req">澎程展位数（拟修改）</label>
           <input type="text" id="a-peng" style="width:100%;">
         </div>
       </div>
-      <div class="hint" style="margin:-8px 0 18px;">展位字段带出当前值作为参考，申请时可填写拟变更值（字段均可不变更）</div>
+      <div class="hint" style="margin:-8px 0 18px;">展位数带出原值作为参考，可填写拟变更值（可不变更）；分公司申请调整不支持调整面积。校验：总展位数 ≥ 小米展位数 + 澎程展位数</div>
       <div class="field" style="margin-bottom:16px;">
-        <label>原展位图纸</label>
-        <div class="file-item readonly-file" id="a-booth-file">
-          <div class="fi-info"><div class="fi-name" id="a-booth-name" onclick="openPreview(this.textContent,'展位图纸预览')">-</div></div>
-        </div>
-        <div class="hint" id="a-booth-empty" style="margin:0;display:none;">暂无文件</div>
+        <label class="req">展位图纸（拟修改）（PDF / JPEG / PNG，支持上传多个文件，单个文件最大 50M）</label>
+        <div class="file-list" id="a-file-list"></div>
+        <button type="button" class="btn btn-upload" id="a-upload" onclick="fakeUploadApply()">＋ 上传文件（可多选）</button>
+        <div class="hint">支持手绘草图上传，最终由设计师出终版图</div>
       </div>
       <div class="field">
-        <label class="req">拟修改方案图纸（PDF / JPEG / PNG，支持上传多个文件，单个文件最大 50M）</label>
-        <div class="file-list" id="a-file-list"></div>
-        <button type="button" class="btn btn-upload" id="a-upload" onclick="fakeUploadApply()">＋ 上传文件（可多选）</button><button type="button" class="btn btn-upload" id="a-upload" onclick="fakeUploadApply()">＋ 上传文件</button>
+        <label class="req">申请理由</label>
+        <textarea rows="4" id="a-desc" style="width:100%;" placeholder="请定量描述改什么、理由、方案"></textarea>
       </div>
     </div>
     <div class="modal-ft">
@@ -827,7 +863,7 @@ th.num { text-align: right; }
     </div>
     <div class="modal-ft">
       <button class="btn" onclick="closeModal('modal-preview')">关 闭</button>
-      <button class="btn btn-primary" onclick="toast('已开始下载（demo 模拟）')">下 载</button>
+      <button class="btn btn-primary" onclick="downloadFile(previewFile)">下 载</button>
     </div>
   </div>
 </div>
@@ -854,6 +890,7 @@ const stores = [
   { code:'X173005', name:'小米汽车陕西宝鸡高新融合店', company:'陕西分公司', type:'融合店', status:'已废弃', area:168, total:6, mi:4, peng:2, drawing:true, fullDrawing:true },
   { code:'X300012', name:'小米汽车江苏南京新街口城市展厅', company:'江苏分公司', type:'城市展厅', status:'营业中', area:120, total:4, mi:3, peng:1, drawing:true, fullDrawing:true },
   { code:'X301188', name:'小米汽车浙江杭州滨江卫星店', company:'浙江分公司', type:'卫星店', status:'在建中', area:60, total:2, mi:2, peng:0, drawing:false, fullDrawing:false },
+  { code:'X234501', name:'小米汽车北京房山首创奥莱融合店', company:'北京分公司', type:'融合店', status:'闭店中', area:150, total:5, mi:3, peng:2, drawing:true, applying:true, approver:'zhaofu', fullDrawing:true },
 ];
 
 const STATUS_TAG = {
@@ -991,22 +1028,24 @@ function filterMissing() {
 }
 
 // ===== 渲染 =====
-function renderAll() { renderStats(); renderTable(); renderPagination(); }
+function renderAll() { renderStats(); renderTable(); renderPagination(); updateOpsTip(); }
 
 function renderStats() {
   const n = filtered.length;
-  const total = filtered.reduce((a,s) => a + s.total, 0);
-  const mi = filtered.reduce((a,s) => a + s.mi, 0);
-  const peng = filtered.reduce((a,s) => a + s.peng, 0);
-  const hasDrawing = filtered.filter(s => s.drawing).length;
+  // 展位数相关统计：仅统计「已上传」展位图纸的门店；覆盖率统计口径为全部门店（含未上传）
+  const up = filtered.filter(s => s.drawing);
+  const total = up.reduce((a,s) => a + s.total, 0);
+  const mi = up.reduce((a,s) => a + s.mi, 0);
+  const peng = up.reduce((a,s) => a + s.peng, 0);
+  const hasDrawing = up.length;
   document.getElementById('s-total').textContent = total.toLocaleString();
   document.getElementById('s-mi').textContent = mi.toLocaleString();
   document.getElementById('s-peng').textContent = peng.toLocaleString();
   document.getElementById('s-cover').textContent = n ? (hasDrawing / n * 100).toFixed(2) : '0.00';
-  document.getElementById('s-scope').textContent = `基于所选门店范围（${n} 家）`;
-  document.getElementById('s-mi-pct').textContent = `占总展位数比例 ${total ? (mi/total*100).toFixed(2) : '0.00'}%`;
-  document.getElementById('s-peng-pct').textContent = `占总展位数比例 ${total ? (peng/total*100).toFixed(2) : '0.00'}%`;
-  document.getElementById('s-missing').textContent = `${n - hasDrawing} 家缺失`;
+  document.getElementById('s-scope').textContent = `仅统计已上传数据（${hasDrawing} 家）· 基于所选门店范围（${n} 家）`;
+  document.getElementById('s-mi-pct').textContent = `占总展位数比例 ${total ? (mi/total*100).toFixed(2) : '0.00'}% · 仅统计已上传数据`;
+  document.getElementById('s-peng-pct').textContent = `占总展位数比例 ${total ? (peng/total*100).toFixed(2) : '0.00'}% · 仅统计已上传数据`;
+  document.getElementById('s-missing').textContent = `${n - hasDrawing} 家缺失 · 覆盖率统计全部门店（含未上传）`;
   const missing = filtered.filter(s => !s.drawing).length;
   document.getElementById('missing-text').textContent =
     `${missing} 家门店展位信息未上传，请尽快补齐（飞书已提醒指定人，将持续提醒至补齐）`;
@@ -1018,7 +1057,9 @@ function renderTable() {
   const start = (page - 1) * PAGE_SIZE;
   const rows = filtered.slice(start, start + PAGE_SIZE);
   document.getElementById('tbody').innerHTML = rows.map(s => {
-    const canApply = !CANNOT_APPLY.includes(s.status) && !s.applying;
+    const statusBad = CANNOT_APPLY.includes(s.status);
+    const canApply = !statusBad && !s.applying; // 分公司可申请调整
+    const canEdit = currentRole === 'designer' ? !statusBad : canApply; // 设计师：审批中可编辑，状态不可提报不可编辑
     const drawingTag = s.applying
       ? `<span class="tag tag-orange">审批中</span><span class="hint" style="margin:0 0 0 6px;">${s.approver||''}</span>`
       : s.drawing
@@ -1033,8 +1074,8 @@ function renderTable() {
     const ops = currentRole === 'branch'
       ? (canApply
           ? `<button class="btn-link" onclick="openApply('${s.code}')">申请调整</button>`
-          : '<button class="btn-link" disabled>申请调整</button>')
-      : `<button class="btn-link" ${canApply ? `onclick="openEdit('${s.code}')"` : 'disabled'}>编辑</button>
+          : `<button class="btn-link" disabled title="${applyDisabledTip(s)}">申请调整</button>`)
+      : `<button class="btn-link" ${canEdit ? `onclick="openEdit('${s.code}')"` : `disabled title="${editDisabledTip(s)}"`}>编辑</button>
          <button class="btn-link" onclick="openLog('${s.code}')">日志</button>`;
     return `<tr>
       <td>${s.code}</td>
@@ -1071,6 +1112,29 @@ function gotoPage(p) {
   page = p;
   renderTable(); renderPagination();
 }
+
+// ===== 操作列提示 & 禁用原因 =====
+const OPS_TIP = {
+  hq: '以下场景不支持编辑：\n① 上传进度为「审批中」\n② 门店状态不可提报（闭店中 / 已闭店 / 掉店 / 已废弃）',
+  designer: '以下场景不支持编辑：\n门店状态不可提报（闭店中 / 已闭店 / 掉店 / 已废弃）\n注：上传进度「审批中」仍可编辑',
+  branch: '以下状态不可申请调整：\n① 上传进度为「审批中」\n② 门店状态为 闭店中 / 已闭店 / 掉店 / 已废弃'
+};
+function updateOpsTip() {
+  const tip = document.getElementById('ops-tip');
+  if (!tip) return;
+  const key = currentRole === 'branch' ? 'branch' : (currentRole === 'designer' ? 'designer' : 'hq');
+  tip.setAttribute('data-tip', OPS_TIP[key]);
+}
+function editDisabledTip(s) {
+  return CANNOT_APPLY.includes(s.status)
+    ? '门店状态不可提报（闭店中/已闭店/掉店/已废弃），不可编辑'
+    : '上传进度为「审批中」，不可编辑';
+}
+function applyDisabledTip(s) {
+  return CANNOT_APPLY.includes(s.status)
+    ? '门店状态不可提报（闭店中/已闭店/掉店/已废弃），不可申请调整'
+    : '上传进度为「审批中」，不可申请调整';
+}
 </script>
 <script>
 // ===== 弹窗通用 =====
@@ -1100,9 +1164,27 @@ function openLog(code) {
   document.getElementById('log-body').innerHTML = ensureHistory(s).map(h => `<tr>
     <td style="white-space:nowrap;">${h.time}</td>
     <td style="white-space:nowrap;">${h.who}</td>
-    <td>${h.lines.map(l => `<div style="margin:2px 0;">${l}</div>`).join('')}</td>
+    <td>${h.lines.map(l => `<div style="margin:2px 0;">${renderLogLine(l)}</div>`).join('')}</td>
   </tr>`).join('');
   openModal('modal-log');
+}
+
+// ===== 日志文件可预览/下载 =====
+function fmtLogToken(t) {
+  t = t.trim();
+  if (!/\.\w{2,5}$/.test(t)) return t;
+  const q = t.replace(/'/g, "\\'");
+  return `<a href="javascript:;" class="log-file" onclick="openPreview('${q}','文件预览')" title="点击预览">${t}</a><a href="javascript:;" class="log-dl" onclick="downloadFile('${q}')" title="下载文件">下载</a>`;
+}
+function renderLogLine(l) {
+  return l.replace(/【([^】]*)】/g, (m, inner) => {
+    const parts = inner.split('、');
+    if (!parts.some(p => /\.\w{2,5}$/.test(p.trim()))) return m; // 纯数字/文本保持原样
+    return '【' + parts.map(fmtLogToken).join('、') + '】';
+  });
+}
+function downloadFile(f) {
+  toast(`已开始下载 ${f || ''}（demo 模拟）`);
 }
 
 // ===== 编辑弹窗（汽车网发 / 项目设计师） =====
@@ -1231,14 +1313,24 @@ let applyCode = null, applyPlan = [];
 function openApply(code) {
   const s = getStore(code);
   applyCode = code; applyPlan = [];
-  document.getElementById('a-store').value = `${s.code} ${s.name}`;
-  document.getElementById('a-area').value = s.area;
-  document.getElementById('a-total').value = s.total;
-  document.getElementById('a-mi').value = s.mi;
-  document.getElementById('a-peng').value = s.peng;
+  document.getElementById('a-store').value = `${s.name}（${s.code}）`;
+  document.getElementById('a-type').value = s.type;
+  document.getElementById('a-area').value = `${s.area}㎡`;
+  document.getElementById('a-total-orig').value = s.total;
+  document.getElementById('a-mi-orig').value = s.mi;
+  document.getElementById('a-peng-orig').value = s.peng;
+  // 原展位图纸（不支持调整）
   document.getElementById('a-booth-file').style.display = s.drawing ? '' : 'none';
   document.getElementById('a-booth-empty').style.display = s.drawing ? 'none' : '';
   if (s.drawing) document.getElementById('a-booth-name').textContent = `${s.code}-展位图-终版.pdf`;
+  // 原项目全套图纸（不支持调整）
+  document.getElementById('a-full-file').style.display = s.fullDrawing ? '' : 'none';
+  document.getElementById('a-full-empty').style.display = s.fullDrawing ? 'none' : '';
+  if (s.fullDrawing) document.getElementById('a-full-name').textContent = `${s.code}-全套图纸.pdf`;
+  // 拟修改展位数（带出原值参考，可修改）
+  document.getElementById('a-total').value = s.total;
+  document.getElementById('a-mi').value = s.mi;
+  document.getElementById('a-peng').value = s.peng;
   document.getElementById('a-desc').value = '';
   renderFiles('a-file-list', applyPlan, { title:'拟修改方案图纸预览', del:'delApplyPlan', readonly:false, empty:false });
   openModal('modal-apply');
@@ -1255,17 +1347,33 @@ function delApplyPlan(i) {
 }
 function submitApply() {
   const desc = document.getElementById('a-desc').value.trim();
-  if (!desc) { toast('请填写需求描述', true); return; }
-  if (!applyPlan.length) { toast('请上传拟修改方案图纸', true); return; }
+  if (!desc) { toast('请填写申请理由', true); return; }
+  const total = Number(document.getElementById('a-total').value);
+  const mi = Number(document.getElementById('a-mi').value);
+  const peng = Number(document.getElementById('a-peng').value);
+  if (![total,mi,peng].every(v => Number.isFinite(v) && v >= 0)) {
+    toast('请输入有效的展位数', true); return;
+  }
+  if (total < mi + peng) {
+    toast('校验失败：总展位数需 ≥ 小米展位数 + 澎程展位数', true); return;
+  }
+  if (!applyPlan.length) { toast('请上传展位图纸（拟修改）', true); return; }
   const s = getStore(applyCode);
+  const lines = ['- 发起展位调整申请，进入审批流（不支持调整面积，支持调整展位数）'];
+  if (total !== s.total) lines.push(`- 总展位数（拟修改）：由 【${s.total}】 更改为 【${total}】`);
+  if (mi !== s.mi) lines.push(`- 小米展位数（拟修改）：由 【${s.mi}】 更改为 【${mi}】`);
+  if (peng !== s.peng) lines.push(`- 澎程展位数（拟修改）：由 【${s.peng}】 更改为 【${peng}】`);
+  lines.push(`- 展位图纸（拟修改）：由 【${s.drawing ? s.code + '-展位图-终版.pdf' : '缺失'}】 更改为 【${applyPlan.join('、')}】`);
   s.applying = true; s.approver = 'zhaofu';
-  ensureHistory(s).unshift({ time: nowStr(), who: 'liyan66', lines: ['- 发起展位调整申请，进入审批流'] });
+  ensureHistory(s).unshift({ time: nowStr(), who: 'liyan66', lines });
   closeModal('modal-apply'); renderAll();
   toast('申请已提交，进入审批流，可前往小米审批查看进度');
 }
 
 // ===== 图纸预览 =====
+let previewFile = '';
 function openPreview(file, title) {
+  previewFile = file;
   document.getElementById('preview-title').textContent = `${title} · ${file}`;
   document.getElementById('preview-file').textContent = `${file} · demo 预览占位`;
   openModal('modal-preview');
