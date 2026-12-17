@@ -1432,9 +1432,9 @@ const orderData = {
   ],
   designValues: [
     { f:'展厅面积（设计使用面积）', v:'420㎡' },
-    { f:'小米展位数', v:'8' },
+    { f:'小米展位数', v:'9' },
     { f:'澎程展位数', v:'6' },
-    { f:'总展位数（自动求和）', v:'14' },
+    { f:'总展位数（自动求和）', v:'15' },
   ],
   flowChain: [
     { name:'发起节点', who:'王磊' },
@@ -1515,7 +1515,7 @@ function renderDesign() {
   const dt = (pendingApply && getStore(pendingApply.code)) || getStore('CB15023');
   const dm = dt.applyMeta;
   document.getElementById('d-area').value = dm ? dm.orig.area : '420';
-  document.getElementById('d-mi').value = dm ? dm.prop.mi : '8';
+  document.getElementById('d-mi').value = dm ? dm.prop.mi : '9';
   document.getElementById('d-peng').value = dm ? dm.prop.peng : '6';
   autoSumDesign(); // 总展位数 = 小米 + 澎程，自动求和
   designFinal = [];
