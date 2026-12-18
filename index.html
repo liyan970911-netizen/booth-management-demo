@@ -391,7 +391,7 @@ th.num { text-align: right; }
       </div>
       <div class="ud-item" id="ud-final" onclick="setRole('final')">
         <span class="avatar sm">周</span>
-        <div><div class="ud-name">周渠道（网发渠道发展 · 终审节点）</div><div class="ud-sub">zhouqudao · 小米审批</div></div>
+        <div><div class="ud-name">周渠道（网发渠道发展负责人 · 终审节点）</div><div class="ud-sub">zhouqudao · 小米审批</div></div>
         <span class="ud-check">✓</span>
       </div>
     </div>
@@ -813,24 +813,25 @@ th.num { text-align: right; }
         </div>
       </div>
 
-      <div class="sub-title">拟修改信息（不支持调整面积，支持调整展位数）</div>
+      <div class="sub-title">拟申请调整信息（不支持调整面积，支持调整展位数）</div>
       <div class="form-row">
         <div class="field">
-          <label class="req">小米展位数（拟修改）</label>
+          <label class="req">小米展位数（申请调整为）</label>
           <input type="text" id="a-mi" style="width:100%;" oninput="autoSumApply()">
         </div>
         <div class="field">
-          <label class="req">澎程展位数（拟修改）</label>
+          <label class="req">澎程展位数（申请调整为）</label>
           <input type="text" id="a-peng" style="width:100%;" oninput="autoSumApply()">
         </div>
         <div class="field">
-          <label class="req">总展位数（拟修改 · 自动求和）</label>
+          <label class="req">总展位数（自动求和）</label>
           <input type="text" id="a-total" style="width:100%;" readonly>
         </div>
       </div>
       <div class="hint" style="margin:-8px 0 18px;">展位数带出原值作为参考，可填写拟变更值（可不变更）；总展位数 = 小米展位数 + 澎程展位数，自动求和不可编辑；分公司申请调整不支持调整面积</div>
       <div class="field" style="margin-bottom:16px;">
-        <label class="req">展位图纸（拟修改）（PDF / JPEG / PNG，支持上传多个文件，单个文件最大 50M）</label>
+        <label class="req">展位图纸（请上传自行模拟的申请调整的新展位布局）</label>
+        <div class="hint" style="margin:-2px 0 10px;">（PDF / JPEG / PNG，支持上传多个文件，单个文件最大 50M）</div>
         <div class="file-list" id="a-file-list"></div>
         <button type="button" class="btn btn-upload" id="a-upload" onclick="fakeUploadApply()">＋ 上传文件（可多选）</button>
         <div class="hint">支持手绘草图上传，最终由设计师出终版图</div>
@@ -919,7 +920,7 @@ function setRole(r) {
   currentRole = r;
   const names = {
     hq:'李艳（汽车网发）', branch:'李艳（北京分公司）', designer:'张工（项目设计师）',
-    approver:'赵副总（车副总 · 初审节点）', design:'张工（项目设计师 · 设计出图节点）', final:'周渠道（网发渠道发展 · 终审节点）'
+    approver:'赵副总（车副总 · 初审节点）', design:'张工（项目设计师 · 设计出图节点）', final:'周渠道（网发渠道发展负责人 · 终审节点）'
   };
   ['hq','branch','designer','approver','design','final'].forEach(k => {
     document.getElementById('ud-'+k).classList.toggle('active', r === k);
@@ -933,9 +934,9 @@ function setRole(r) {
   document.getElementById('view-final').style.display = isFinal ? '' : 'none';
   const titles = { approver:'小米审批 · 初审', design:'小米审批 · 设计出图', final:'小米审批 · 终审' };
   const crumbs = {
-    approver:'展位变更审批 · 初审节点（车副总 → 网发渠道发展 → 工程/米家设计负责人）',
+    approver:'展位变更审批 · 初审节点（车副总 → 网发渠道发展负责人 → 工程/米家设计负责人）',
     design:'展位变更审批 · 设计出图节点（项目设计师）',
-    final:'展位变更审批 · 终审节点（网发渠道发展 → 网发总经理）'
+    final:'展位变更审批 · 终审节点（网发渠道发展负责人 → 网发总经理）'
   };
   document.getElementById('page-title').textContent = titles[r] || '展位管理';
   document.getElementById('page-crumb').textContent = crumbs[r] || '数字门店 · 展位数据 · 图纸 · 调整申请';
@@ -1379,7 +1380,7 @@ function submitApply() {
   if (![mi,peng].every(v => Number.isFinite(v) && v >= 0)) {
     toast('请输入有效的展位数', true); return;
   }
-  if (!applyPlan.length) { toast('请上传展位图纸（拟修改）', true); return; }
+  if (!applyPlan.length) { toast('请上传展位图纸（申请调整的新展位布局）', true); return; }
   const s = getStore(applyCode);
   const time = nowStr();
   // 记录规则：发起时只记录「发起申请」事件，字段变更（由…改为…）只在审批完成后才记录
@@ -1438,9 +1439,9 @@ const orderData = {
   ],
   flowChain: [
     { name:'发起节点', who:'王磊' },
-    { name:'初审节点', who:'赵副总 → 网发渠道发展 → 集团工程设计负责人' },
+    { name:'初审节点', who:'赵副总 → 网发渠道发展负责人 → 集团工程设计负责人' },
     { name:'设计出图节点', who:'张工（项目设计师）' },
-    { name:'终审节点', who:'网发渠道发展 → 网发总经理' },
+    { name:'终审节点', who:'网发渠道发展负责人 → 网发总经理' },
     { name:'数据更新', who:'系统自动（数字门店）' },
   ],
   ops: [
@@ -1548,7 +1549,7 @@ function designAction(ok) {
     ];
     orderData.ops.push({ who:'zhanggong2', node:'设计出图节点', time: nowStr(), act:'同意', cls:'op-blue', opinion:'终版图已回贴' });
     renderOps('design-ops', orderData.ops);
-    toast('已同意并确认出图，流转至终审节点（网发渠道发展 → 网发总经理）');
+    toast('已同意并确认出图，流转至终审节点（网发渠道发展负责人 → 网发总经理）');
   } else {
     const opinion = prompt('驳回：审批意见必填（出图填写部分可不填）');
     if (!opinion || !opinion.trim()) { toast('驳回需填写审批意见', true); return; }
