@@ -59,6 +59,24 @@ body {
 .ud-check { margin-left: auto; color: var(--brand); font-size: 13px; visibility: hidden; }
 .ud-item.active .ud-check { visibility: visible; }
 .ud-item.active .ud-name { color: var(--brand); font-weight: 500; }
+.notice-bar {
+  display: flex; align-items: center; gap: 10px;
+  background: #fff8e6; border-bottom: 1px solid #f5e3b3;
+  padding: 10px 24px; font-size: 13px; color: #7a5b1e;
+}
+.notice-bar .nb-icon {
+  width: 18px; height: 18px; border-radius: 50%; background: #f5a623; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex: none;
+}
+.notice-bar .nb-tag {
+  background: #f5a623; color: #fff; font-size: 12px; line-height: 1;
+  padding: 3px 8px; border-radius: 3px; flex: none; font-weight: 500;
+}
+.notice-bar .nb-link {
+  color: var(--brand); text-decoration: none; font-weight: 500; flex: none;
+}
+.notice-bar .nb-link:hover { text-decoration: underline; }
 .pagehead {
   background: var(--bg-card); padding: 18px 24px;
   box-shadow: 0 1px 6px rgba(31,39,51,.05);
@@ -396,6 +414,14 @@ th.num { text-align: right; }
       </div>
     </div>
   </div>
+</div>
+
+<!-- 顶部提示栏：网发 / 分公司 / 项目设计师 角色可见，展示最新展位规范提示（文案与文档链接待业务提供，当前为占位） -->
+<div class="notice-bar" id="notice-bar">
+  <span class="nb-icon">!</span>
+  <span class="nb-tag">规范更新</span>
+  <span class="nb-text" id="notice-text">最新展位规范已发布，请在进行展位调整、图纸维护前仔细查阅（占位文案，最终文案待业务提供）。</span>
+  <a class="nb-link" id="notice-link" href="#" onclick="event.preventDefault();toast('规范文档链接待业务提供（占位）');">查看《展位规范（占位）》 →</a>
 </div>
 
 <div class="pagehead">
@@ -940,6 +966,8 @@ function setRole(r) {
   };
   document.getElementById('page-title').textContent = titles[r] || '展位管理';
   document.getElementById('page-crumb').textContent = crumbs[r] || '数字门店 · 展位数据 · 图纸 · 调整申请';
+  // 顶部提示栏：仅网发 / 分公司 / 项目设计师 角色展示
+  document.getElementById('notice-bar').style.display = (r === 'hq' || r === 'branch' || r === 'designer') ? '' : 'none';
   // 分公司：锁定本分公司筛选
   const msCompany = document.getElementById('f-company');
   if (r === 'branch') {
