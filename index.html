@@ -172,6 +172,7 @@ th.num { text-align: right; }
   box-shadow: 0 4px 14px rgba(0,0,0,.25);
 }
 .th-tip:hover::after { opacity: 1; }
+.th-tip.tip-down::after { bottom: auto; top: calc(100% + 10px); }
 .tag {
   display: inline-flex; align-items: center; justify-content: center;
   padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; gap: 5px;
@@ -464,7 +465,7 @@ th.num { text-align: right; }
           </div>
         </div>
         <div class="field">
-          <label>图纸状态</label>
+          <label style="display:flex;align-items:center;justify-content:space-between;">图纸状态<span class="th-tip tip-down" id="filter-progress-tip" data-tip="图纸状态只记录【展位图纸】进度，不包含【项目全套图纸】进度"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.5"/><path d="M6.4 6.2a1.6 1.6 0 113.1.7c-.5.7-1.5.8-1.5 1.9M8 11.6v.2" stroke-linecap="round"/></svg></span></label>
           <div class="ms" id="f-progress">
             <div class="ms-btn" onclick="toggleMs(event,this)">全部</div>
             <div class="ms-menu"></div>
@@ -526,7 +527,7 @@ th.num { text-align: right; }
             <th class="num">总展位数<span class="th-tip" data-tip="总展位数 = 小米展位数 + 澎程展位数，自动求和"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.5"/><path d="M6.4 6.2a1.6 1.6 0 113.1.7c-.5.7-1.5.8-1.5 1.9M8 11.6v.2" stroke-linecap="round"/></svg></span></th>
             <th class="num">小米</th>
             <th class="num">澎程</th>
-            <th>图纸状态<span class="th-tip" data-tip="图纸状态只记录【展位图纸】进度，不包含【项目全套图纸】进度"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.5"/><path d="M6.4 6.2a1.6 1.6 0 113.1.7c-.5.7-1.5.8-1.5 1.9M8 11.6v.2" stroke-linecap="round"/></svg></span></th>
+            <th>图纸状态<span class="th-tip" id="progress-tip" data-tip="图纸状态只记录【展位图纸】进度，不包含【项目全套图纸】进度"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.5"/><path d="M6.4 6.2a1.6 1.6 0 113.1.7c-.5.7-1.5.8-1.5 1.9M8 11.6v.2" stroke-linecap="round"/></svg></span></th>
             <th>展位图纸</th>
             <th id="th-full">项目全套图纸</th>
             <th>操作<span class="th-tip" id="ops-tip" data-tip=""><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.5"/><path d="M6.4 6.2a1.6 1.6 0 113.1.7c-.5.7-1.5.8-1.5 1.9M8 11.6v.2" stroke-linecap="round"/></svg></span></th>
@@ -964,6 +965,11 @@ function setRole(r) {
   // 分公司视角：隐藏分公司筛选项与项目全套图纸列
   document.getElementById('field-company').style.display = (r === 'branch') ? 'none' : '';
   document.getElementById('th-full').style.display = (r === 'branch') ? 'none' : '';
+  // 图纸状态提示：筛选区提示图标仅汽车网发/项目设计师展示；表头提示文案分公司单独一套
+  document.getElementById('filter-progress-tip').style.display = (r === 'hq' || r === 'designer') ? '' : 'none';
+  document.getElementById('progress-tip').dataset.tip = (r === 'branch')
+    ? '变更审批中的流程需申请人/审批人前往【小米审批】查看进度'
+    : '图纸状态只记录【展位图纸】进度，不包含【项目全套图纸】进度';
   if (isApprover) renderReview();
   else if (isDesign) renderDesign();
   else if (isFinal) renderFinal();
