@@ -671,6 +671,7 @@ th.num { text-align: right; }
         <div style="display:flex;gap:12px;align-items:center;">
           <span class="tag tag-orange">待终审</span>
           <button class="btn" onclick="finalAction(false)">驳 回</button>
+          <button class="btn" onclick="finalRollback()">回退上一节点</button>
           <button class="btn btn-primary" onclick="finalAction(true)">同 意</button>
         </div>
       </div>
@@ -1575,6 +1576,11 @@ function designAction(ok) {
 }
 
 // ===== 终审节点 =====
+function finalRollback() {
+  const opinion = prompt('回退上一节点：回退原因必填');
+  if (!opinion || !opinion.trim()) { toast('回退需填写回退原因', true); return; }
+  toast('已回退至上一节点（设计出图节点），项目设计师可修改后重新提交');
+}
 function renderFinal() {
   renderDesc('final-desc');
   document.getElementById('final-reason').textContent = orderData.reason;
